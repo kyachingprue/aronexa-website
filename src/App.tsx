@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
-import { LoaderCircle, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import { store } from './store/index.ts';
 import { useAppDispatch, useAppSelector } from './store/hooks.ts';
@@ -9,6 +9,7 @@ import { setAuthHydrated, setCredentials } from './store/slices/authSlice.ts';
 import { api } from './store/services/api.ts';
 import { ErrorBoundary } from './components/shared/ErrorBoundary.tsx';
 import { ApiLoadingIndicator } from './components/shared/ApiLoadingIndicator.tsx';
+import { LoadingIndicator } from './components/shared/LoadingIndicator.tsx';
 import { ThemeSync } from './components/shared/ThemeSync.tsx';
 import { SoundSync } from './components/shared/SoundSync.tsx';
 import { PublicNavbar } from './components/navigation/PublicNavbar.tsx';
@@ -51,10 +52,7 @@ function RoleGuard({ allowed, children }: { allowed: UserRole[]; children: React
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <LoaderCircle aria-hidden="true" className="h-8 w-8 animate-spin text-sky-500" />
-        <span className="sr-only">Restoring your session</span>
-      </div>
+      <LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />
     );
   }
 

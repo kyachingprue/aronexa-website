@@ -28,6 +28,7 @@ import Image from 'next/image';
 import { QRCodeSVG } from 'qrcode.react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
+import { LoadingIndicator } from '../../components/shared/LoadingIndicator.tsx';
 import { DashboardShell, useDashboardRoute, type NavItem } from '../../components/dashboard/DashboardShell.tsx';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
 import { updateUserProfile, type ClientUser } from '../../store/slices/authSlice.ts';
@@ -481,7 +482,9 @@ export function PassengerDashboard() {
           </h2>
 
           {isLoading ? (
-            <div className="h-32 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse" />
+            <LoadingIndicator
+              className="min-h-32 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            />
           ) : bookingsFailed ? (
             <div
               role="alert"
@@ -730,7 +733,7 @@ export function PassengerDashboard() {
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
           <h2 className="font-display text-lg font-bold">Notification Center</h2>
           {notificationsLoading ? (
-            <div className="h-20 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
+            <LoadingIndicator className="min-h-20 rounded-lg bg-slate-100 dark:bg-slate-800" size="small" />
           ) : notificationsFailed ? (
             <div role="alert" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               <p>Notifications could not be loaded.</p>

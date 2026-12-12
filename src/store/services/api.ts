@@ -63,6 +63,39 @@ export interface OperatorManifestRecord {
   status: string;
 }
 
+export interface AgentCommissionRecord {
+  id: number;
+  bookingId: number;
+  bookingTotal: string;
+  commissionRate: string;
+  commissionAmount: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface AgentCustomerRecord {
+  id: number;
+  name: string;
+  email: string;
+  loyaltyTier: string;
+}
+
+export interface AgentPaymentRecord {
+  id: number;
+  providerIntentId: string;
+  provider: string;
+  status: string;
+  amount: string;
+  currency: string;
+  createdAt: string;
+}
+
+export interface AgentOverviewData {
+  commissions: AgentCommissionRecord[];
+  customers: AgentCustomerRecord[];
+  payments: AgentPaymentRecord[];
+}
+
 export const api = createApi({
   reducerPath: 'aeronexaApi',
   baseQuery: fetchBaseQuery({
@@ -262,7 +295,7 @@ export const api = createApi({
       query: ({ id, ...body }) => ({ url: `/refunds/${id}/decision`, method: 'POST', body }),
       invalidatesTags: ['Refunds', 'Bookings', 'AdminOverview', 'Notifications'],
     }),
-    getAgentOverview: builder.query<Record<string, any>, void>({
+    getAgentOverview: builder.query<AgentOverviewData, void>({
       query: () => '/agent/overview',
       providesTags: ['AgentOverview'],
     }),

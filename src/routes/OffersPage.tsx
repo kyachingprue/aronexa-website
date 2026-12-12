@@ -17,6 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingIndicator } from '../components/shared/LoadingIndicator.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks.ts';
 import { setSearchParams } from '../store/slices/searchSlice.ts';
 import { setPreferredPromoCode } from '../store/slices/bookingSlice.ts';
@@ -616,14 +617,10 @@ export function OffersPage() {
 
         {/* Voucher Grid */}
         {loadingCoupons && filteredCoupons.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-80 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
-              />
-            ))}
-          </div>
+          <LoadingIndicator
+            size="large"
+            className="min-h-[20rem] rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+          />
         ) : filteredCoupons.length === 0 ? (
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
             <Tag className="mx-auto h-9 w-9 text-slate-400" />

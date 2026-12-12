@@ -38,7 +38,7 @@ import {
 import { applyAnimatedThemeChange } from '../../lib/theme-transition.ts';
 import { soundSystem } from '../../lib/sound-system.ts';
 import { AutoHideScroll } from '../shared/AutoHideScroll.tsx';
-import { DashboardLoadingSkeleton } from './DashboardLoadingSkeleton.tsx';
+import { LoadingIndicator } from '../shared/LoadingIndicator.tsx';
 import {
   useGetNotificationsQuery,
   useMarkAllNotificationsReadMutation,
@@ -778,7 +778,7 @@ export function DashboardShell({
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 className="space-y-6 pb-8"
               >
-                {isLoadingData ? <DashboardLoadingSkeleton /> : children}
+                {isLoadingData ? <LoadingIndicator className="min-h-[40vh]" /> : children}
               </motion.div>
             </AnimatePresence>
           </div>

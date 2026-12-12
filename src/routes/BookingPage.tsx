@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CreditCard, Lock, ShieldCheck, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingIndicator } from '../components/shared/LoadingIndicator.tsx';
 import { InteractiveSeatMap } from '../components/booking/InteractiveSeatMap.tsx';
 import {
   assignOutboundSeat,
@@ -452,9 +453,7 @@ export function BookingPage() {
                   <code>npm run db:migrate</code>, then reload this page.
                 </p>
               ) : isLoadingSeats ? (
-                <p role="status" className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                  Loading seat availability...
-                </p>
+                <LoadingIndicator className="py-8" />
               ) : seatsData?.seats.length ? (
                 <InteractiveSeatMap
                   seats={seats}

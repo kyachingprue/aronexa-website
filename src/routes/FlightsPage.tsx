@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingIndicator } from '../components/shared/LoadingIndicator.tsx';
 import { FlightSearchWidget } from '../components/flights/FlightSearchWidget.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks.ts';
 import {
@@ -303,7 +304,8 @@ export function FlightsPage() {
     () => (ticketData?.tickets ?? []).map(toFlightSearchResult),
     [ticketData]
   );
-  const isShowingDemoFlights = !isDuffelSearchRequested && liveFlights.length === 0;
+  const isShowingDemoFlights =
+    !isDuffelSearchRequested && (demoFlights.length > 0 || areTicketsLoading);
   const baseFlights = isDuffelSearchRequested
     ? liveFlights
     : isShowingDemoFlights
@@ -1052,9 +1054,7 @@ export function FlightsPage() {
 
                 <div className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
                   {isLoading || isFetching
-                    ? isDuffelSearchRequested
-                      ? 'Searching Duffel offers...'
-                      : 'Refreshing flight schedules...'
+                    ? <LoadingIndicator size="small" className="h-6" />
                     : `Showing ${pagedFlights.length} of ${filteredFlights.length} matching ${
                         isDuffelSearchRequested ? 'offers' : 'flights'
                       }`}
@@ -1167,14 +1167,10 @@ export function FlightsPage() {
 
             {/* Results List */}
             {isLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="h-36 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
-                  />
-                ))}
-              </div>
+              <LoadingIndicator
+                size="large"
+                className="min-h-[24rem] rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+              />
             ) : pagedFlights.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center space-y-4">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">

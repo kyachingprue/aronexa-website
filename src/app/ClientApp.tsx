@@ -1,13 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { LoadingIndicator } from "../components/shared/LoadingIndicator";
 
 const App = dynamic(() => import("../App.tsx"), {
   ssr: false,
   loading: () => (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-      <div className="animate-pulse text-sky-500 font-semibold">Loading AeroNexa...</div>
-    </div>
+    <LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />
   ),
 });
 

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ClientApp from "../ClientApp";
+import { LoadingIndicator } from "../../components/shared/LoadingIndicator";
 
 const APP_PATHS = [
   "flights",
@@ -19,6 +20,11 @@ const APP_PATHS = [
   "dashboard/passenger",
   "dashboard/passenger/profile",
   "dashboard/agent",
+  "dashboard/agent/customers",
+  "dashboard/agent/bookings",
+  "dashboard/agent/commissions",
+  "dashboard/agent/payments",
+  "dashboard/agent/support",
   "dashboard/agent/profile",
   "dashboard/operator",
   "dashboard/operator/schedule",
@@ -46,9 +52,7 @@ export default function AppRoutePage({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-          <div className="animate-pulse text-sky-500 font-semibold">Loading AeroNexa...</div>
-        </div>
+        <LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />
       }
     >
       <RouteApp params={params} />

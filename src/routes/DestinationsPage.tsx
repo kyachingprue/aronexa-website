@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LoadingIndicator } from '../components/shared/LoadingIndicator.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks.ts';
 import { setSearchParams } from '../store/slices/searchSlice.ts';
 import { useGetAirlinesQuery, useGetAirportsQuery, useSearchFlightsQuery } from '../store/services/api.ts';
@@ -676,7 +677,10 @@ export function DestinationsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="h-full min-h-[320px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 animate-pulse" />
+                <LoadingIndicator
+                  size="large"
+                  className="h-full min-h-[320px] rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                />
               )}
             </div>
           </div>
@@ -984,7 +988,7 @@ export function DestinationsPage() {
                 </div>
               </>
             ) : (
-              <div className="text-sm text-slate-500">Loading hub telemetry...</div>
+              <LoadingIndicator className="min-h-24" />
             )}
           </div>
         </div>
@@ -1115,14 +1119,10 @@ export function DestinationsPage() {
 
         {/* Loading / Empty States */}
         {(loadingAirports || loadingFlights) && filteredHubs.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div
-                key={n}
-                className="h-80 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
-              />
-            ))}
-          </div>
+          <LoadingIndicator
+            size="large"
+            className="min-h-[20rem] rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+          />
         ) : filteredHubs.length === 0 ? (
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-12 text-center space-y-3">
             <Compass className="mx-auto h-10 w-10 text-slate-400" />

@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { signInWithPopup } from 'firebase/auth';
-import { Eye, EyeOff, Shield } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  BriefcaseBusiness,
+  Building2,
+  Check,
+  Eye,
+  EyeOff,
+  Plane,
+  Shield,
+  Sparkles,
+  UserRound,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { auth, googleAuthProvider } from '../lib/firebase.ts';
 import { useAppDispatch } from '../store/hooks.ts';
 import { setCredentials, type ClientUser } from '../store/slices/authSlice.ts';
 import type { UserRole } from '../lib/auth-server.ts';
@@ -77,25 +87,6 @@ export function LoginPage() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setLoading(true);
-    try {
-      const result = await signInWithPopup(auth, googleAuthProvider);
-      const idToken = await result.user.getIdToken();
-      const res = await fetch('/api/auth/firebase-exchange', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Google verification failed');
-      completeSignIn(json.user, json.token);
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, 'Google Sign-In was cancelled or failed'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 grid grid-cols-1 gap-8 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-10 items-start">
       <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 space-y-6">
@@ -106,20 +97,6 @@ export function LoginPage() {
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             Access your passenger bookings, agency desk, airline fleet, or platform console.
           </p>
-        </div>
-
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleGoogleSignIn}
-          className="w-full flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-        >
-          Continue with Google
-        </button>
-
-        <div className="relative text-center text-xs text-slate-400">
-          <span className="bg-white dark:bg-slate-900 px-3 relative z-10">or sign in with email</span>
-          <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200 dark:bg-slate-800" />
         </div>
 
         <form onSubmit={handlePasswordLogin} className="space-y-4">
@@ -227,6 +204,23 @@ export function RegisterPage() {
   const [role, setRole] = useState<'PASSENGER' | 'AGENT'>('PASSENGER');
   const [agencyName, setAgencyName] = useState('');
   const [loading, setLoading] = useState(false);
+  const inputClassName = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500';
+  const roles = [
+    {
+      id: 'PASSENGER' as const,
+      title: 'Passenger',
+      description: 'Plan trips and manage your own travel.',
+      icon: UserRound,
+      benefits: ['Book and manage flights', 'Choose seats and access tickets'],
+    },
+    {
+      id: 'AGENT' as const,
+      title: 'Travel agent',
+      description: 'Organize trips for your agency clients.',
+      icon: BriefcaseBusiness,
+      benefits: ['Manage customer bookings', 'Track agency commissions'],
+    },
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -250,93 +244,182 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 space-y-6">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
-            Create AeroNexa Account
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Enroll as an individual traveler or certified travel agency partner.
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
+      <div className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-[0.85fr_1.15fr]">
+        <aside className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-sky-950 to-blue-900 p-6 text-white sm:p-9 lg:p-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[34px] border-white/5" />
+          <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full border-[34px] border-sky-300/10" />
+          <div className="relative flex h-full flex-col">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-sky-100">
+              <Sparkles className="h-3.5 w-3.5" /> Your journey starts here
+            </div>
+            <h1 className="mt-6 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Create your AeroNexa account
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-6 text-sky-100/80">
+              Choose the account that fits your travel needs. You can start managing your journeys as soon as you sign up.
+            </p>
+
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {roles.map((option) => {
+                const Icon = option.icon;
+                const selected = role === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setRole(option.id)}
+                    className={`rounded-2xl border p-4 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                      selected
+                        ? 'border-sky-300/70 bg-white/15 shadow-lg shadow-slate-950/10'
+                        : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${selected ? 'bg-sky-300 text-slate-950' : 'bg-white/10 text-sky-100'}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="font-semibold">{option.title}</span>
+                          {selected && <BadgeCheck aria-label="Selected" className="h-4 w-4 shrink-0 text-sky-200" />}
+                        </span>
+                        <span className="mt-1 block text-xs leading-5 text-sky-100/75">{option.description}</span>
+                      </span>
+                    </span>
+                    <span className="mt-4 grid gap-2 border-t border-white/10 pt-3">
+                      {option.benefits.map((benefit) => (
+                        <span key={benefit} className="flex items-center gap-2 text-xs text-sky-50/90">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" /> {benefit}
+                        </span>
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-auto hidden items-center gap-3 border-t border-white/10 pt-6 text-xs text-sky-100/70 lg:flex">
+              <Shield className="h-4 w-4 shrink-0 text-emerald-300" />
+              Your account information is protected and securely managed.
+            </div>
+          </div>
+        </aside>
+
+        <section className="p-5 sm:p-8 lg:p-10">
+          <div className="mb-7">
+            <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300">
+              {role === 'AGENT' ? <Building2 className="h-5 w-5" /> : <Plane className="h-5 w-5" />}
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700 dark:text-sky-300">
+              {role === 'AGENT' ? 'Agency partner registration' : 'Passenger registration'}
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">
+              {role === 'AGENT' ? 'Set up your agency account' : 'Set up your traveler account'}
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              {role === 'AGENT'
+                ? 'Add your agency details and create secure sign-in credentials.'
+                : 'Enter your details to book and manage your flights in one place.'}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className={`grid grid-cols-1 gap-4 ${role === 'AGENT' ? 'sm:grid-cols-2' : ''}`}>
+              <label htmlFor="register-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Full name
+                <input
+                  id="register-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  placeholder="Your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={`${inputClassName} mt-2`}
+                />
+              </label>
+              <label htmlFor="register-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Email address
+                <input
+                  id="register-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={`${inputClassName} mt-2`}
+                />
+              </label>
+              {role === 'AGENT' && (
+                <label htmlFor="register-agency" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-2">
+                  Travel agency name
+                  <input
+                    id="register-agency"
+                    type="text"
+                    autoComplete="organization"
+                    required
+                    minLength={2}
+                    maxLength={150}
+                    placeholder="Your registered agency name"
+                    value={agencyName}
+                    onChange={(e) => setAgencyName(e.target.value)}
+                    className={`${inputClassName} mt-2`}
+                  />
+                </label>
+              )}
+            </div>
+
+            <label htmlFor="register-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Password
+              <span className="relative mt-2 block">
+                <input
+                  id="register-password"
+                  type={passwordVisible ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  placeholder="Create a password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={`${inputClassName} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setPasswordVisible((visible) => !visible)}
+                  aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+                  aria-pressed={passwordVisible}
+                  className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500"
+                >
+                  {passwordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </span>
+              <span className="mt-2 block font-normal text-slate-500 dark:text-slate-400">Use at least 8 characters.</span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+            >
+              {loading ? 'Creating your account…' : `Create ${role === 'AGENT' ? 'agent' : 'passenger'} account`}
+              {!loading && <ArrowRight className="h-4 w-4" />}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-sky-700 hover:underline dark:text-sky-300">
+              Sign in
+            </Link>
           </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-            <button
-              type="button"
-              onClick={() => setRole('PASSENGER')}
-              className={`flex-1 py-1.5 text-xs font-medium rounded-md ${
-                role === 'PASSENGER' ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Passenger
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('AGENT')}
-              className={`flex-1 py-1.5 text-xs font-medium rounded-md ${
-                role === 'AGENT' ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'
-              }`}
-            >
-              Travel Agent
-            </button>
-          </div>
-
-          <input
-            type="text"
-            required
-            placeholder="Full Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
-          />
-          <input
-            type="email"
-            required
-            placeholder="Email Address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
-          />
-          {role === 'AGENT' && (
-            <input
-              type="text"
-              required
-              placeholder="Travel Agency Name"
-              value={agencyName}
-              onChange={(e) => setAgencyName(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
-            />
-          )}
-          <div className="relative">
-            <input
-              type={passwordVisible ? 'text' : 'password'}
-              required
-              minLength={8}
-              placeholder="Password (min. 8 characters)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 pr-10 text-sm"
-            />
-            <button
-              type="button"
-              onClick={() => setPasswordVisible((visible) => !visible)}
-              aria-label={passwordVisible ? 'Hide password' : 'Show password'}
-              aria-pressed={passwordVisible}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500"
-            >
-              {passwordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-slate-900 dark:bg-sky-500 py-2.5 text-sm font-semibold text-white dark:text-slate-950"
-          >
-            {loading ? 'Creating Account...' : 'Create Account'}
-          </button>
-        </form>
+        </section>
       </div>
     </div>
   );
