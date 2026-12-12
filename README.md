@@ -47,6 +47,8 @@ Apply the database migrations with `npm run db:migrate` before using authenticat
 
 Set `IMGBB_API_KEY` in `.env.local` to enable passenger profile photo uploads. The key is used only by the server and is not exposed to the browser.
 
+Passenger and staff dashboards read and update their booking, loyalty, support, refund, notification, flight, and governance data through authenticated REST endpoints backed by PostgreSQL. Public contact inquiries and route-alert subscriptions are persisted there as well. Apply pending migrations with `npm run db:migrate` before using the latest forms and dashboard actions.
+
 ## Flight booking inventory
 
 The flight search and booking flow uses PostgreSQL schedule, aircraft, airport, seat-lock, and booking tables. Apply the migrations and seed the sample schedule before using local inventory or seat selection:

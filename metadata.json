@@ -1,0 +1,6 @@
+{
+  "name": "AeroNexa",
+  "description": "Full-stack airline ticket booking and aviation operations SaaS platform with multi-role dashboards, interactive seat reservation, and live flight inventory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

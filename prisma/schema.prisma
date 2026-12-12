@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model FlightTicket {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  data      Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(3)
+
+  @@map("flight_tickets")
+}
+
+model User {
+  id                    Int      @id @default(autoincrement())
+  uid                   String   @unique
+  email                 String   @unique
+  passwordHash          String?  @map("password_hash")
+  name                  String
+  avatarUrl             String?  @map("avatar_url")
+  role                  String   @default("PASSENGER")
+  phone                 String?
+  dateOfBirth           String?  @map("date_of_birth")
+  gender                String?
+  nationality           String?
+  address               String?
+  city                  String?
+  country               String?
+  loyaltyPoints         Int      @default(0) @map("loyalty_points")
+  loyaltyTier           String   @default("Silver") @map("loyalty_tier")
+  preferredCurrency     String   @default("USD") @map("preferred_currency")
+  preferredLanguage     String   @default("en") @map("preferred_language")
+  airlineCode           String?  @map("airline_code")
+  agentAgencyName       String?  @map("agent_agency_name")
+  commissionRate        Decimal? @default(5.00) @map("commission_rate") @db.Decimal(5, 2)
+  favoriteDestinations  String?  @default("[]") @map("favorite_destinations")
+  isActive              Boolean  @default(true) @map("is_active")
+  emailVerified         Boolean  @default(true) @map("email_verified")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@index([role], map: "users_role_idx")
+  @@map("users")
+}
+
+model NewsletterSubscription {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([status], map: "newsletter_subscriptions_status_idx")
+  @@map("newsletter_subscriptions")
+}
+
+model ContactInquiry {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([status, createdAt], map: "contact_inquiries_status_created_idx")
+  @@map("contact_inquiries")
+}

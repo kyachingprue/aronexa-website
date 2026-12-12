@@ -1,0 +1,8 @@
+ALTER TABLE "users"
+    ADD COLUMN IF NOT EXISTS "avatar_url" TEXT,
+    ADD COLUMN IF NOT EXISTS "date_of_birth" TEXT,
+    ADD COLUMN IF NOT EXISTS "gender" TEXT,
+    ADD COLUMN IF NOT EXISTS "nationality" TEXT,
+    ADD COLUMN IF NOT EXISTS "address" TEXT,
+    ADD COLUMN IF NOT EXISTS "city" TEXT,
+    ADD COLUMN IF NOT EXISTS "country" TEXT;
