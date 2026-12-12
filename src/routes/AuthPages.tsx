@@ -148,8 +148,22 @@ export function LoginPage() {
         body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Login failed');
+      const responseBody = await res.text();
+      let json: { error?: string; user?: ClientUser; token?: string } | null = null;
+      if (responseBody.trim()) {
+        try {
+          json = JSON.parse(responseBody) as { error?: string; user?: ClientUser; token?: string };
+        } catch {
+          if (res.ok) throw new Error('The login service returned an invalid response');
+        }
+      }
+
+      if (!res.ok) {
+        throw new Error(json?.error || `The login service is unavailable (HTTP ${res.status})`);
+      }
+      if (!json?.user || typeof json.token !== 'string') {
+        throw new Error('The login service returned an invalid response');
+      }
 
       completeSignIn(json.user, json.token);
     } catch (error: unknown) {
