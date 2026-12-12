@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Image from 'next/image';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
 import {
   type CurrencyCode,
@@ -18,8 +19,15 @@ export function PublicFooter() {
       <div className="mx-auto max-w-7xl px-6 py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-3">
-            <div className="font-display text-lg font-bold text-slate-900 dark:text-white">
-              AeroNexa
+            <div className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+              <Image
+                src="/airplane-mode.png"
+                alt=""
+                width={36}
+                height={36}
+                className="h-8 w-8 rounded-full object-contain"
+              />
+              <span>AeroNexa</span>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
               Global airline ticket reservation and multi-role aviation operations platform.

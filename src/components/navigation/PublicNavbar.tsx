@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import Image from 'next/image';
 import { Menu, Monitor, Moon, Plane, Sun, Volume2, VolumeX, X, type LucideIcon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
 import { toggleSoundEnabled, type ThemeMode } from '../../store/slices/uiSlice.ts';
@@ -116,9 +117,18 @@ export function PublicNavbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:gap-6 sm:px-6">
         <Link
           to="/"
-          className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+          aria-label="AeroNexa home"
+          className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
         >
-          AeroNexa
+          <Image
+            src="/airplane-mode.png"
+            alt=""
+            width={40}
+            height={40}
+            priority
+            className="h-9 w-9 rounded-full object-contain"
+          />
+          <span>AeroNexa</span>
         </Link>
 
         <LayoutGroup id="public-navbar-routes">
@@ -324,7 +334,14 @@ export function PublicNavbar() {
             className="fixed inset-y-0 right-0 z-[51] flex h-dvh w-[min(88vw,24rem)] flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950 lg:hidden"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <span className="font-display text-lg font-bold text-slate-900 dark:text-white">
+              <span className="inline-flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+                <Image
+                  src="/airplane-mode.png"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-8 w-8 rounded-full object-contain"
+                />
                 AeroNexa
               </span>
               <button

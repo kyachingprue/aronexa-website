@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata = {
-  title: "aeronexa-project",
+  title: "AeroNexa | Flights and Travel",
   description: "Aeronexa airline booking platform",
 };
 

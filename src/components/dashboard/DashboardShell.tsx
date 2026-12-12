@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import Image from 'next/image';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -276,9 +277,14 @@ export function DashboardShell({
             title="AeroNexa Public Home"
             className="flex items-center gap-2.5 font-display font-bold text-slate-900 dark:text-white whitespace-nowrap overflow-hidden"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white shadow-sm">
-              <Plane className="h-4 w-4" />
-            </span>
+            <Image
+              src="/airplane-mode.png"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="h-9 w-9 shrink-0 rounded-full object-contain"
+            />
             {expanded && <span className="text-base tracking-tight">AeroNexa</span>}
           </Link>
         </div>
