@@ -206,7 +206,7 @@ export default function App() {
     <ErrorBoundary>
       <Provider store={store}>
         <ThemeSync />
-        <Toaster position="top-right" richColors />
+        <Toaster position="top-right" richColors duration={1000} />
         <BrowserRouter>
           <RestoreAuthSession />
           <CheckoutReturnNotice />

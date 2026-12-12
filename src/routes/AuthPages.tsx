@@ -105,8 +105,8 @@ const DEMO_ACCOUNTS: Array<{
       role: 'ADMIN',
       title: 'Super Admin',
       desc: 'Global analytics, role management, refund approvals & audit logs',
-      email: 'admin.info@gmail.com',
-      password: 'admin123',
+      email: 'enuchingchowdhury.info@gmail.com',
+      password: '@Enuching123',
       icon: Shield,
     },
   ];
