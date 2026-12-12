@@ -8,7 +8,6 @@ import { useAppDispatch, useAppSelector } from './store/hooks.ts';
 import { setAuthHydrated, setCredentials } from './store/slices/authSlice.ts';
 import { api } from './store/services/api.ts';
 import { ErrorBoundary } from './components/shared/ErrorBoundary.tsx';
-import { ApiLoadingIndicator } from './components/shared/ApiLoadingIndicator.tsx';
 import { LoadingIndicator } from './components/shared/LoadingIndicator.tsx';
 import { ThemeSync } from './components/shared/ThemeSync.tsx';
 import { SoundSync } from './components/shared/SoundSync.tsx';
@@ -209,7 +208,6 @@ export default function App() {
         <ThemeSync />
         <Toaster position="top-right" richColors />
         <BrowserRouter>
-          <ApiLoadingIndicator />
           <RestoreAuthSession />
           <CheckoutReturnNotice />
           <SoundSync />

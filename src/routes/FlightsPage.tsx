@@ -258,7 +258,7 @@ export function FlightsPage() {
   const pageSize = 6;
 
   // Query base origin/destination/date from API, then apply multi-facet client filtering & counts seamlessly
-  const { data, isLoading: isFlightsLoading, isFetching, isError: isFlightsError } =
+  const { data, isLoading: isFlightsLoading, isError: isFlightsError } =
     useSearchFlightsQuery({
       origin: search.origin || undefined,
       destination: search.destination || undefined,
@@ -1053,7 +1053,7 @@ export function FlightsPage() {
                 </button>
 
                 <div className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-                  {isLoading || isFetching
+                  {isLoading
                     ? <LoadingIndicator size="small" className="h-6" />
                     : `Showing ${pagedFlights.length} of ${filteredFlights.length} matching ${
                         isDuffelSearchRequested ? 'offers' : 'flights'

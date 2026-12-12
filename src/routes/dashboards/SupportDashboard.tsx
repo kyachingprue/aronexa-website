@@ -240,10 +240,10 @@ export function SupportDashboard() {
   const [demoRefundState, setDemoRefundState] = useState<Record<number, 'PENDING' | 'APPROVED' | 'REJECTED'>>({});
 
   // Live API queries & mutations
-  const { data: supportData } = useGetSupportTicketsQuery();
-  const { data: bookingsData } = useGetBookingsQuery();
-  const { data: refundsData } = useGetRefundsQuery();
-  const { data: flightsData } = useSearchFlightsQuery({});
+  const { data: supportData, isLoading: loadingSupport } = useGetSupportTicketsQuery();
+  const { data: bookingsData, isLoading: loadingBookings } = useGetBookingsQuery();
+  const { data: refundsData, isLoading: loadingRefunds } = useGetRefundsQuery();
+  const { data: flightsData, isLoading: loadingFlights } = useSearchFlightsQuery({});
 
   const [replyTicket] = useReplySupportTicketMutation();
   const [createTicket, { isLoading: creatingCase }] = useCreateSupportTicketMutation();
@@ -541,6 +541,7 @@ export function SupportDashboard() {
       onSelectTab={setActiveTab}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
+      isLoadingData={loadingSupport || loadingBookings || loadingRefunds || loadingFlights}
     >
       {/* ROUTE 1: SUPPORT SLA & EXECUTIVE OVERVIEW */}
       {activeTab === 'overview' && (
