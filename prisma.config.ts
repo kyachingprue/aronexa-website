@@ -5,13 +5,17 @@ import { normalizeDatabaseUrl } from './src/lib/database-url.ts';
 config({ path: ['.env.local', '.env'] });
 
 const isClientGeneration = process.argv.includes('generate');
-const databaseUrl =
-  normalizeDatabaseUrl(process.env.DATABASE_URL) ||
-  (isClientGeneration ? 'postgresql://build:build@localhost:5432/aeronexa_build' : undefined);
-const directUrl = normalizeDatabaseUrl(process.env.DIRECT_URL);
+const buildDatabaseUrl = 'postgresql://build:build@localhost:5432/aeronexa_build';
+const configuredDatabaseUrl = normalizeDatabaseUrl(process.env.DATABASE_URL);
+const databaseUrl = isClientGeneration ? buildDatabaseUrl : configuredDatabaseUrl;
+const directUrl = isClientGeneration ? undefined : normalizeDatabaseUrl(process.env.DIRECT_URL);
 
 if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
-if (directUrl) process.env.DIRECT_URL = directUrl;
+if (isClientGeneration) {
+  delete process.env.DIRECT_URL;
+} else if (directUrl) {
+  process.env.DIRECT_URL = directUrl;
+}
 
 if (!databaseUrl) {
   throw new Error('DATABASE_URL is required for Prisma database operations.');
