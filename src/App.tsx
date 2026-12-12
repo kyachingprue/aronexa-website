@@ -5,7 +5,7 @@ import { ShieldAlert } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import { store } from './store/index.ts';
 import { useAppDispatch, useAppSelector } from './store/hooks.ts';
-import { setAuthHydrated, setCredentials } from './store/slices/authSlice.ts';
+import { setAuthHydrated, setCredentials, type ClientUser } from './store/slices/authSlice.ts';
 import { api } from './store/services/api.ts';
 import { ErrorBoundary } from './components/shared/ErrorBoundary.tsx';
 import { LoadingIndicator } from './components/shared/LoadingIndicator.tsx';
@@ -175,8 +175,32 @@ function RestoreAuthSession() {
     let active = true;
     void fetch('/api/auth/session')
       .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Unable to restore session');
+        const responseBody = await response.text();
+        let result: { error?: string; user?: ClientUser | null; token?: string | null } | null = null;
+        if (responseBody.trim()) {
+          try {
+            const parsed: unknown = JSON.parse(responseBody);
+            if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+              result = parsed as { error?: string; user?: ClientUser | null; token?: string | null };
+            }
+          } catch {
+            if (response.ok) {
+              throw new Error('Authentication service returned an invalid response');
+            }
+          }
+        }
+        if (!response.ok) {
+          throw new Error(result?.error || `Unable to restore session (HTTP ${response.status})`);
+        }
+        if (
+          !result ||
+          !('user' in result) ||
+          !('token' in result) ||
+          (result.user !== null && typeof result.user !== 'object') ||
+          (result.token !== null && typeof result.token !== 'string')
+        ) {
+          throw new Error('Authentication service returned invalid session data');
+        }
         return result;
       })
       .then((result) => {
