@@ -1,18 +1,36 @@
 import { config } from 'dotenv';
 import { defineConfig } from 'prisma/config';
+import { normalizeDatabaseUrl } from './src/lib/database-url.ts';
 
 config({ path: ['.env.local', '.env'] });
 
 const isClientGeneration = process.argv.includes('generate');
 const databaseUrl =
-  process.env.DATABASE_URL?.trim() ||
+  normalizeDatabaseUrl(process.env.DATABASE_URL) ||
   (isClientGeneration ? 'postgresql://build:build@localhost:5432/aeronexa_build' : undefined);
+const directUrl = normalizeDatabaseUrl(process.env.DIRECT_URL);
+
+if (databaseUrl) process.env.DATABASE_URL = databaseUrl;
+if (directUrl) process.env.DIRECT_URL = directUrl;
 
 if (!databaseUrl) {
   throw new Error('DATABASE_URL is required for Prisma database operations.');
 }
 
-const migrationUrl = new URL(process.env.DIRECT_URL?.trim() || databaseUrl);
+let migrationUrl: URL;
+try {
+  migrationUrl = new URL(directUrl || databaseUrl);
+} catch {
+  const variableName = directUrl ? 'DIRECT_URL' : 'DATABASE_URL';
+  throw new Error(
+    `${variableName} must be a valid PostgreSQL URL. Remove any wrapping quotes from the Vercel environment value.`
+  );
+}
+if (migrationUrl.protocol !== 'postgres:' && migrationUrl.protocol !== 'postgresql:') {
+  const variableName = directUrl ? 'DIRECT_URL' : 'DATABASE_URL';
+  throw new Error(`${variableName} must use the postgres:// or postgresql:// scheme.`);
+}
+
 if (migrationUrl.hostname.endsWith('.neon.tech') && migrationUrl.hostname.includes('-pooler.')) {
   migrationUrl.hostname = migrationUrl.hostname.replace('-pooler.', '.');
 }
