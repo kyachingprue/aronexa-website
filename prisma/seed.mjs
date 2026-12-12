@@ -7,8 +7,12 @@ const ticketsPath = fileURLToPath(new URL('./flight-tickets.json', import.meta.u
 
 try {
   const tickets = JSON.parse(await readFile(ticketsPath, 'utf8'));
-  if (!Array.isArray(tickets) || tickets.length !== 20) {
-    throw new Error('The flight ticket seed must contain exactly 20 records.');
+  if (!Array.isArray(tickets) || tickets.length !== 50) {
+    throw new Error('The flight ticket seed must contain exactly 50 records.');
+  }
+  const flightNumbers = tickets.map((ticket) => ticket.flightNumber);
+  if (new Set(flightNumbers).size !== flightNumbers.length) {
+    throw new Error('Flight ticket numbers must be unique.');
   }
 
   await prisma.$transaction(
