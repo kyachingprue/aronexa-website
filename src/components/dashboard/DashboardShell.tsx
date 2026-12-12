@@ -715,8 +715,19 @@ export function DashboardShell({
                 }}
                 className="flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium"
               >
-                <span className="h-6 w-6 rounded-md bg-sky-600 text-white font-bold flex items-center justify-center">
-                  {user?.name?.charAt(0).toUpperCase() || 'U'}
+                <span className="h-6 w-6 overflow-hidden rounded-md bg-sky-600 text-white font-bold flex items-center justify-center">
+                  {user?.avatarUrl ? (
+                    <Image
+                      src={user.avatarUrl}
+                      alt={`${user.name}'s profile`}
+                      width={24}
+                      height={24}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    user?.name?.charAt(0).toUpperCase() || 'U'
+                  )}
                 </span>
                 <span className="hidden sm:inline max-w-[120px] truncate">{user?.name}</span>
               </button>

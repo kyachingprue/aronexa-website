@@ -39,6 +39,7 @@ function postLoginPath(state: unknown, user: ClientUser): string {
   }
   const destination = state.from;
   if (typeof destination !== 'string') return roleToDashboardPath(user.role);
+  if (destination === '/booking') return destination;
 
   const match = /^\/dashboard\/(passenger|agent|operator|support|admin)(?:\/[A-Za-z0-9._~-]+)*$/.exec(
     destination
@@ -51,6 +52,13 @@ function postLoginPath(state: unknown, user: ClientUser): string {
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
+}
+
+function getBookingReturnPath(state: unknown): string | undefined {
+  if (typeof state !== 'object' || state === null || !('from' in state)) {
+    return undefined;
+  }
+  return state.from === '/booking' ? '/booking' : undefined;
 }
 
 const DEMO_ACCOUNTS: Array<{
@@ -229,7 +237,7 @@ export function LoginPage() {
 
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">
           New to AeroNexa?{' '}
-          <Link to="/register" className="font-semibold text-sky-600 hover:underline dark:text-sky-400">
+          <Link to="/register" state={location.state} className="font-semibold text-sky-600 hover:underline dark:text-sky-400">
             Create an account
           </Link>
         </p>
@@ -313,6 +321,7 @@ export function LoginPage() {
 export function RegisterPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -351,7 +360,10 @@ export function RegisterPage() {
       if (!res.ok) throw new Error(json.error || 'Registration failed');
       dispatch(setCredentials({ user: json.user, token: json.token }));
       toast.success('Account created! Welcome to AeroNexa.');
-      navigate(role === 'AGENT' ? '/dashboard/agent' : '/dashboard/passenger');
+      navigate(
+        getBookingReturnPath(location.state) ??
+          (role === 'AGENT' ? '/dashboard/agent' : '/dashboard/passenger')
+      );
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, 'Registration failed'));
     } finally {

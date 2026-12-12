@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { CreditCard, Lock, ShieldCheck, Ticket } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CreditCard, Lock, LogIn, ShieldCheck, Ticket, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { LoadingIndicator } from '../components/shared/LoadingIndicator.tsx';
 import { InteractiveSeatMap } from '../components/booking/InteractiveSeatMap.tsx';
@@ -32,7 +32,6 @@ const STEPS = [
 
 export function BookingPage() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const booking = useAppSelector((s) => s.booking);
   const { user, token } = useAppSelector((s) => s.auth);
   const currency = useAppSelector((s) => s.ui.currency);
@@ -40,6 +39,8 @@ export function BookingPage() {
   const [activePaxIndex, setActivePaxIndex] = useState(0);
   const [promoInput, setPromoInput] = useState(booking.promoCode || '');
   const [submittingBooking, setSubmittingBooking] = useState(false);
+  const [authenticationRequired, setAuthenticationRequired] = useState(false);
+  const requiresAuthentication = authenticationRequired || !user || !token;
 
   const flightId = booking.outboundFlight?.id ?? 0;
   const {
@@ -181,8 +182,7 @@ export function BookingPage() {
   const handleCompletePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token || !user) {
-      toast.info('Please sign in to finalize your reservation');
-      navigate('/login');
+      setAuthenticationRequired(true);
       return;
     }
 
@@ -210,6 +210,12 @@ export function BookingPage() {
           passengers: booking.passengers,
         }),
       });
+      if (response.status === 401) {
+        setAuthenticationRequired(true);
+        toast.info('Your session expired. Sign in again to finish this booking.');
+        setSubmittingBooking(false);
+        return;
+      }
       const result = await response.json();
       if (!response.ok || typeof result.url !== 'string') {
         throw new Error(result.error || 'Unable to start secure Stripe checkout');
@@ -224,6 +230,43 @@ export function BookingPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 space-y-8 sm:px-6 sm:py-10">
+      {requiresAuthentication && (
+        <section
+          aria-labelledby="booking-auth-title"
+          className="flex flex-col gap-4 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-cyan-50 p-5 dark:border-sky-900/70 dark:from-slate-900 dark:to-sky-950/60 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        >
+          <div className="flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-sky-700 shadow-sm dark:bg-slate-800 dark:text-cyan-300">
+              <Ticket className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 id="booking-auth-title" className="font-display text-base font-bold text-slate-900 dark:text-white">
+                Sign in to book this ticket
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-5 text-slate-600 dark:text-slate-300">
+                Your selected flight is saved in this session. Sign in or create an account to complete the reservation and receive your e-ticket.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2 pl-14 sm:pl-0">
+            <Link
+              to="/login"
+              state={{ from: '/booking' }}
+              className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-sky-800 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+            >
+              <LogIn className="h-4 w-4" /> Sign in
+            </Link>
+            <Link
+              to="/register"
+              state={{ from: '/booking' }}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-sky-400 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-700 dark:hover:text-cyan-300"
+            >
+              <UserPlus className="h-4 w-4" /> Create account
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* Progress Steps */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
         {STEPS.map((label, idx) => {
@@ -595,18 +638,6 @@ export function BookingPage() {
                 </span>
               </div>
 
-              {!user && (
-                <div className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm text-amber-800 dark:text-amber-200 flex items-center justify-between gap-4">
-                  <span>Please sign in to issue your PNR and e-ticket under your account.</span>
-                  <Link
-                    to="/login"
-                    className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap"
-                  >
-                    Sign In
-                  </Link>
-                </div>
-              )}
-
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-5 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                   <CreditCard className="h-4 w-4 text-sky-600" /> Secure Stripe Checkout
@@ -629,12 +660,14 @@ export function BookingPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingBooking}
-                  className="rounded-lg bg-sky-600 hover:bg-sky-500 px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                  disabled={submittingBooking || requiresAuthentication}
+                  className="rounded-lg bg-sky-600 hover:bg-sky-500 px-6 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submittingBooking
                     ? 'Preparing Stripe Checkout...'
-                    : `Continue to Stripe · ${formatMoney(pricing.totalAmount, currency)}`}
+                    : requiresAuthentication
+                      ? 'Sign in to continue'
+                      : `Continue to Stripe · ${formatMoney(pricing.totalAmount, currency)}`}
                 </button>
               </div>
             </form>
