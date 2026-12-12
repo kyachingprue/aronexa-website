@@ -44,7 +44,7 @@ function postLoginPath(state: unknown, user: ClientUser): string {
   const match = /^\/dashboard\/(passenger|agent|operator|support|admin)(?:\/[A-Za-z0-9._~-]+)*$/.exec(
     destination
   );
-  if (!match || (user.role !== 'ADMIN' && match[1] !== user.role.toLowerCase())) {
+  if (!match || match[1] !== user.role.toLowerCase()) {
     return roleToDashboardPath(user.role);
   }
   return destination;
