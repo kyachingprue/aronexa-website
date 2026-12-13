@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "prisma:generate": "prisma generate",
+    "auth:bootstrap-demos": "node --experimental-strip-types src/db/bootstrap-demo-accounts.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "npm run db:seed:inventory && prisma db seed",
     "db:seed:inventory": "node --experimental-strip-types src/db/seed-runner.ts"

@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
+import type { DecodedIdToken } from 'firebase-admin/auth';
 import { eq } from 'drizzle-orm';
 import { db } from '../db/index.ts';
 import { users } from '../db/schema.ts';
-import { adminAuth } from './firebase-admin.ts';
 
 export type UserRole = 'PASSENGER' | 'AGENT' | 'OPERATOR' | 'SUPPORT' | 'ADMIN';
 
@@ -159,8 +159,9 @@ export async function resolveUserFromToken(token: string): Promise<Authenticated
   }
 
   // 2. Otherwise verify Firebase ID Token via Firebase Admin
-  let decoded: Awaited<ReturnType<typeof adminAuth.verifyIdToken>>;
+  let decoded: DecodedIdToken;
   try {
+    const { adminAuth } = await import('./firebase-admin.ts');
     decoded = await adminAuth.verifyIdToken(token);
   } catch {
     return null;

@@ -66,47 +66,41 @@ const DEMO_ACCOUNTS: Array<{
   title: string;
   desc: string;
   email: string;
-  password: string;
   icon: typeof UserRound;
 }> = [
     {
       role: 'PASSENGER',
       title: 'Passenger',
       desc: 'Bookings, interactive seat map, boarding passes & loyalty points',
-      email: 'kyachingpruemarma5@gmail.com',
-      password: '@Kyachingprue123',
+      email: 'passenger@aeronexa.io',
       icon: UserRound,
     },
     {
       role: 'AGENT',
       title: 'Travel Agent',
       desc: 'Customer bookings, agency commission tracking & revenue reports',
-      email: 'aongkyaching.info@gmail.com',
-      password: 'aongkyaching123',
+      email: 'agent@aeronexa.io',
       icon: BriefcaseBusiness,
     },
     {
       role: 'OPERATOR',
       title: 'Airline Operator',
       desc: 'Flight creation, gate/crew assignment & flight status updates',
-      email: 'kyachingmarma413@gmail.com',
-      password: '@Sachingprue123',
+      email: 'operator@aeronexa.io',
       icon: Building2,
     },
     {
       role: 'SUPPORT',
       title: 'Customer Support',
       desc: 'Support tickets, booking verification & refund assistance',
-      email: 'sachingprue.info@gmail.com',
-      password: '@Sachingprue123',
+      email: 'support@aeronexa.io',
       icon: BadgeCheck,
     },
     {
       role: 'ADMIN',
       title: 'Super Admin',
       desc: 'Global analytics, role management, refund approvals & audit logs',
-      email: 'enuchingchowdhury.info@gmail.com',
-      password: '@Enuching123',
+      email: 'admin@aeronexa.io',
       icon: Shield,
     },
   ];
@@ -118,17 +112,17 @@ export function LoginPage() {
 
   // Passenger credentials are selected and filled by default.
   const [email, setEmail] = useState(DEMO_ACCOUNTS[0].email);
-  const [password, setPassword] = useState(DEMO_ACCOUNTS[0].password);
+  const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole>('PASSENGER');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRoleSelect = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setEmail(account.email);
-    setPassword(account.password);
+    setPassword('');
     setSelectedRole(account.role);
     setPasswordVisible(false);
-    toast.success(`${account.title} credentials filled successfully`);
+    toast.info(`${account.title} selected. Enter its privately configured password.`);
   };
 
   const completeSignIn = (user: ClientUser, token: string) => {
@@ -265,7 +259,7 @@ export function LoginPage() {
         </div>
 
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Select an account to automatically fill its email and password. Then click Sign In to access the workspace assigned to that account.
+          Select a role account to fill its email. Demo passwords are configured privately by the deployment owner and are never included in the website.
         </p>
 
         <div className="space-y-2.5">
@@ -324,7 +318,7 @@ export function LoginPage() {
         <div className="flex items-start gap-2 rounded-lg border border-sky-200/70 bg-sky-50/70 p-3 dark:border-sky-500/20 dark:bg-sky-500/5">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
           <p className="text-[11px] leading-relaxed text-sky-800 dark:text-sky-300">
-            Selecting a demo account only fills the form. Your backend remains responsible for authenticating the account and enforcing its actual role permissions.
+            Demo accounts must be provisioned in the database before they can sign in. New passenger and agent accounts can also register below.
           </p>
         </div>
       </div>

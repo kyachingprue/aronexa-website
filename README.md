@@ -45,6 +45,8 @@ Never commit `.env.local` or put server secrets in client-side configuration. Em
 
 Apply the database migrations with `npm run db:migrate` before using authentication. `SESSION_SECRET` must be a private random value of at least 32 characters. Google sign-in additionally requires a valid Firebase Admin configuration.
 
+The login page's sample role buttons only fill the role account email; passwords are not shipped to the browser. To enable those accounts, set `DEMO_PASSENGER_PASSWORD`, `DEMO_AGENT_PASSWORD`, `DEMO_OPERATOR_PASSWORD`, `DEMO_SUPPORT_PASSWORD`, and `DEMO_ADMIN_PASSWORD` to different private passwords of at least 16 characters, then run `npm run auth:bootstrap-demos` against the target database. Keep these values private and never add them to `NEXT_PUBLIC_*` variables. You can instead register a passenger or agent account using the registration page.
+
 Set `IMGBB_API_KEY` in `.env.local` to enable passenger profile photo uploads. The key is used only by the server and is not exposed to the browser.
 
 Passenger and staff dashboards read and update their booking, loyalty, support, refund, notification, flight, and governance data through authenticated REST endpoints backed by PostgreSQL. Public contact inquiries and route-alert subscriptions are persisted there as well. Apply pending migrations with `npm run db:migrate` before using the latest forms and dashboard actions.
