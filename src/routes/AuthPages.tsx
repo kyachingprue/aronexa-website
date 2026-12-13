@@ -61,46 +61,55 @@ function getBookingReturnPath(state: unknown): string | undefined {
   return state.from === '/booking' ? '/booking' : undefined;
 }
 
+// Configure your own demo credentials here.
+// Keep these as demo-only accounts. Any credentials placed in frontend code
+// are visible to visitors in the browser bundle.
 const DEMO_ACCOUNTS: Array<{
   role: UserRole;
   title: string;
   desc: string;
   email: string;
+  password: string;
   icon: typeof UserRound;
 }> = [
     {
       role: 'PASSENGER',
       title: 'Passenger',
       desc: 'Bookings, interactive seat map, boarding passes & loyalty points',
-      email: 'passenger@aeronexa.io',
+      email: 'kyachingpruemarma5@gmail.com',
+      password: '@Kyachingprue123',
       icon: UserRound,
     },
     {
       role: 'AGENT',
       title: 'Travel Agent',
       desc: 'Customer bookings, agency commission tracking & revenue reports',
-      email: 'agent@aeronexa.io',
+      email: 'aongkyaching.info@gmail.com',
+      password: '@Aongkyaching123',
       icon: BriefcaseBusiness,
     },
     {
       role: 'OPERATOR',
       title: 'Airline Operator',
       desc: 'Flight creation, gate/crew assignment & flight status updates',
-      email: 'operator@aeronexa.io',
+      email: 'kyachingmarma413@gmail.com',
+      password: '@Sachingprue123',
       icon: Building2,
     },
     {
       role: 'SUPPORT',
       title: 'Customer Support',
       desc: 'Support tickets, booking verification & refund assistance',
-      email: 'support@aeronexa.io',
+      email: 'sachingprue.info@gmail.com',
+      password: '@Sachingprue123',
       icon: BadgeCheck,
     },
     {
       role: 'ADMIN',
       title: 'Super Admin',
       desc: 'Global analytics, role management, refund approvals & audit logs',
-      email: 'admin@aeronexa.io',
+      email: 'enuchingchowdhury.info@gmail.com',
+      password: '@Enuching123',
       icon: Shield,
     },
   ];
@@ -110,19 +119,19 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Passenger credentials are selected and filled by default.
-  const [email, setEmail] = useState(DEMO_ACCOUNTS[0].email);
+  // Start with an empty form. Credentials are filled only after role selection.
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState<UserRole>('PASSENGER');
+  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleRoleSelect = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setEmail(account.email);
-    setPassword('');
+    setPassword(account.password);
     setSelectedRole(account.role);
     setPasswordVisible(false);
-    toast.info(`${account.title} selected. Enter its privately configured password.`);
+    toast.success(`${account.title} credentials filled successfully.`);
   };
 
   const completeSignIn = (user: ClientUser, token: string) => {
@@ -144,17 +153,27 @@ export function LoginPage() {
 
       const responseBody = await res.text();
       let json: { error?: string; user?: ClientUser; token?: string } | null = null;
+
       if (responseBody.trim()) {
         try {
-          json = JSON.parse(responseBody) as { error?: string; user?: ClientUser; token?: string };
+          json = JSON.parse(responseBody) as {
+            error?: string;
+            user?: ClientUser;
+            token?: string;
+          };
         } catch {
-          if (res.ok) throw new Error('The login service returned an invalid response');
+          if (res.ok) {
+            throw new Error('The login service returned an invalid response');
+          }
         }
       }
 
       if (!res.ok) {
-        throw new Error(json?.error || `The login service is unavailable (HTTP ${res.status})`);
+        throw new Error(
+          json?.error || `The login service is unavailable (HTTP ${res.status})`,
+        );
       }
+
       if (!json?.user || typeof json.token !== 'string') {
         throw new Error('The login service returned an invalid response');
       }
@@ -182,7 +201,10 @@ export function LoginPage() {
 
         <form onSubmit={handlePasswordLogin} className="space-y-4">
           <div>
-            <label htmlFor="login-email" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label
+              htmlFor="login-email"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
+            >
               Email Address
             </label>
             <input
@@ -200,10 +222,16 @@ export function LoginPage() {
 
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label htmlFor="login-password" className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label
+                htmlFor="login-password"
+                className="text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
                 Password
               </label>
-              <Link to="/forgot-password" className="text-xs text-sky-600 hover:underline dark:text-sky-400">
+              <Link
+                to="/forgot-password"
+                className="text-xs text-sky-600 hover:underline dark:text-sky-400"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -216,7 +244,7 @@ export function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-11 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
               <button
@@ -226,26 +254,36 @@ export function LoginPage() {
                 aria-pressed={passwordVisible}
                 className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 transition hover:text-sky-600 dark:hover:text-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500"
               >
-                {passwordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {passwordVisible ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
               </button>
             </div>
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !email.trim() || !password}
             className="group relative w-full overflow-hidden rounded-lg bg-linear-to-r from-sky-600 via-blue-600 to-cyan-500 py-3 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sky-500/30 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span className="relative z-10 flex items-center justify-center gap-2">
               {loading ? 'Signing in...' : 'Sign In'}
-              {!loading && <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />}
+              {!loading && (
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              )}
             </span>
           </button>
         </form>
 
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">
           New to AeroNexa?{' '}
-          <Link to="/register" state={location.state} className="font-semibold text-sky-600 hover:underline dark:text-sky-400">
+          <Link
+            to="/register"
+            state={location.state}
+            className="font-semibold text-sky-600 hover:underline dark:text-sky-400"
+          >
             Create an account
           </Link>
         </p>
@@ -259,7 +297,8 @@ export function LoginPage() {
         </div>
 
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Select a role account to fill its email. Demo passwords are configured privately by the deployment owner and are never included in the website.
+          Select a role to automatically fill both its configured email address
+          and password into the sign-in form.
         </p>
 
         <div className="space-y-2.5">
@@ -279,17 +318,23 @@ export function LoginPage() {
                   }`}
               >
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${isSelected
-                      ? 'bg-linear-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20'
-                      : 'bg-slate-100 text-slate-500 group-hover:bg-sky-100 group-hover:text-sky-600 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-sky-500/10 dark:group-hover:text-sky-400'
-                    }`}>
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${isSelected
+                        ? 'bg-linear-to-br from-sky-500 to-blue-600 text-white shadow-lg shadow-sky-500/20'
+                        : 'bg-slate-100 text-slate-500 group-hover:bg-sky-100 group-hover:text-sky-600 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-sky-500/10 dark:group-hover:text-sky-400'
+                      }`}
+                  >
                     <Icon className="h-5 w-5" />
                   </span>
 
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className={`text-sm font-bold ${isSelected ? 'text-sky-700 dark:text-sky-300' : 'text-slate-900 dark:text-white'
-                        }`}>
+                      <span
+                        className={`text-sm font-bold ${isSelected
+                            ? 'text-sky-700 dark:text-sky-300'
+                            : 'text-slate-900 dark:text-white'
+                          }`}
+                      >
                         {item.title}
                       </span>
                       {isSelected && (
@@ -304,11 +349,17 @@ export function LoginPage() {
                   </span>
                 </span>
 
-                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${isSelected
-                    ? 'bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950'
-                    : 'bg-slate-100 text-slate-400 group-hover:bg-sky-100 group-hover:text-sky-600 dark:bg-slate-800 dark:group-hover:bg-sky-500/10'
-                  }`}>
-                  {isSelected ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${isSelected
+                      ? 'bg-sky-600 text-white dark:bg-sky-400 dark:text-slate-950'
+                      : 'bg-slate-100 text-slate-400 group-hover:bg-sky-100 group-hover:text-sky-600 dark:bg-slate-800 dark:group-hover:bg-sky-500/10'
+                    }`}
+                >
+                  {isSelected ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  )}
                 </span>
               </button>
             );
@@ -318,7 +369,9 @@ export function LoginPage() {
         <div className="flex items-start gap-2 rounded-lg border border-sky-200/70 bg-sky-50/70 p-3 dark:border-sky-500/20 dark:bg-sky-500/5">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
           <p className="text-[11px] leading-relaxed text-sky-800 dark:text-sky-300">
-            Demo accounts must be provisioned in the database before they can sign in. New passenger and agent accounts can also register below.
+            Configure the five email/password pairs in DEMO_ACCOUNTS above.
+            These demo users must already exist in your database with matching
+            roles and passwords.
           </p>
         </div>
       </div>
@@ -370,7 +423,7 @@ export function RegisterPage() {
       toast.success('Account created! Welcome to AeroNexa.');
       navigate(
         getBookingReturnPath(location.state) ??
-          (role === 'AGENT' ? '/dashboard/agent' : '/dashboard/passenger')
+        (role === 'AGENT' ? '/dashboard/agent' : '/dashboard/passenger')
       );
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, 'Registration failed'));
@@ -407,8 +460,8 @@ export function RegisterPage() {
                     aria-pressed={selected}
                     onClick={() => setRole(option.id)}
                     className={`rounded-2xl border p-4 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${selected
-                        ? 'border-sky-300/70 bg-white/15 shadow-lg shadow-slate-950/10'
-                        : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'
+                      ? 'border-sky-300/70 bg-white/15 shadow-lg shadow-slate-950/10'
+                      : 'border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10'
                       }`}
                   >
                     <span className="flex items-start gap-3">
