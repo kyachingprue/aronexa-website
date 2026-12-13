@@ -13,8 +13,8 @@
     "db:seed:inventory": "node --experimental-strip-types src/db/seed-runner.ts"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0",
     "@firebase/auth": "^1.13.11",
+    "@prisma/client": "^6.19.0",
     "@types/qrcode.react": "^1.0.5",
     "@types/react-router-dom": "^5.3.3",
     "@types/recharts": "^1.8.29",
@@ -45,7 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
     "prisma": "^6.19.0",
     "tailwindcss": "4.3.3",
