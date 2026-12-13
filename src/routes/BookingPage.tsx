@@ -30,6 +30,18 @@ const STEPS = [
   '5. Payment',
 ];
 
+function getSeatMapErrorMessage(error: unknown): string {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    error.status === 404
+  ) {
+    return 'This flight is not in the bookable schedule. Return to flight search and choose an available flight.';
+  }
+  return 'Seat availability could not be loaded. Check the PostgreSQL connection and migrations, then retry.';
+}
+
 export function BookingPage() {
   const dispatch = useAppDispatch();
   const booking = useAppSelector((s) => s.booking);
@@ -45,6 +57,7 @@ export function BookingPage() {
   const flightId = booking.outboundFlight?.id ?? 0;
   const {
     data: seatsData,
+    error: seatMapError,
     isLoading: isLoadingSeats,
     isError: seatMapFailed,
     refetch: refetchSeats,
@@ -53,15 +66,7 @@ export function BookingPage() {
   });
   const [lockSeats, { isLoading: lockingSeats }] = useLockSeatsMutation();
 
-  const seats = seatsData?.seats ?? [];
-
-  const getBaseFare = (f: typeof booking.outboundFlight) => {
-    if (!f) return 0;
-    if (booking.cabinClass === 'FIRST') return f.basePriceFirst;
-    if (booking.cabinClass === 'BUSINESS') return f.basePriceBusiness;
-    if (booking.cabinClass === 'PREMIUM_ECONOMY') return f.basePricePremium;
-    return f.basePriceEconomy;
-  };
+  const seats = useMemo(() => seatsData?.seats ?? [], [seatsData]);
 
   const seatFeeTotal = useMemo(() => {
     return booking.passengers.reduce((sum, p) => {
@@ -72,8 +77,22 @@ export function BookingPage() {
 
   const pricing = useMemo(() => {
     return calculateBookingPricing({
-      outboundBasePrice: getBaseFare(booking.outboundFlight),
-      returnBasePrice: booking.returnFlight ? getBaseFare(booking.returnFlight) : undefined,
+      outboundBasePrice: (() => {
+        const f = booking.outboundFlight;
+        if (!f) return 0;
+        if (booking.cabinClass === 'FIRST') return f.basePriceFirst;
+        if (booking.cabinClass === 'BUSINESS') return f.basePriceBusiness;
+        if (booking.cabinClass === 'PREMIUM_ECONOMY') return f.basePricePremium;
+        return f.basePriceEconomy;
+      })(),
+      returnBasePrice: (() => {
+        const f = booking.returnFlight;
+        if (!f) return undefined;
+        if (booking.cabinClass === 'FIRST') return f.basePriceFirst;
+        if (booking.cabinClass === 'BUSINESS') return f.basePriceBusiness;
+        if (booking.cabinClass === 'PREMIUM_ECONOMY') return f.basePricePremium;
+        return f.basePriceEconomy;
+      })(),
       adultCount: booking.passengers.filter((p) => p.passengerType === 'ADULT').length,
       childCount: booking.passengers.filter((p) => p.passengerType === 'CHILD').length,
       infantCount: booking.passengers.filter((p) => p.passengerType === 'INFANT').length,
@@ -120,7 +139,7 @@ export function BookingPage() {
   const handleLockAndContinue = async () => {
     if (seatMapFailed || !seatsData) {
       soundSystem.play('error');
-      toast.error('The seat map is unavailable. Apply the PostgreSQL migrations, then reload this page.');
+      toast.error(getSeatMapErrorMessage(seatMapError));
       return;
     }
 
@@ -492,8 +511,10 @@ export function BookingPage() {
                   role="alert"
                   className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
                 >
-                  Seat availability could not be loaded. Apply the PostgreSQL migrations with{' '}
-                  <code>npm run db:migrate</code>, then reload this page.
+                  {getSeatMapErrorMessage(seatMapError)}{' '}
+                  <Link to="/flights" className="font-semibold underline underline-offset-2">
+                    Return to flight search
+                  </Link>
                 </p>
               ) : isLoadingSeats ? (
                 <LoadingIndicator className="py-8" />

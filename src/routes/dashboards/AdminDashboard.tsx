@@ -323,7 +323,7 @@ export function AdminDashboard() {
   const [createAirline, { isLoading: creatingAirline }] = useCreateAirlineMutation();
   const [createAirport, { isLoading: creatingAirport }] = useCreateAirportMutation();
   const savedRbacPolicy = adminData?.settings?.find(
-    (setting: any) => setting.key === 'rbac_role_permissions'
+    (setting) => setting.key === 'rbac_role_permissions'
   )?.value;
   const parsedRolePermissions = useMemo(
     () => parseRolePermissions(savedRbacPolicy),
@@ -354,44 +354,44 @@ export function AdminDashboard() {
   const liveTickets = useMemo(() => supportData?.supportTickets ?? [], [supportData]);
 
   const allUsers = useMemo(() => {
-    const liveEmails = new Set(liveUsers.map((u: any) => String(u.email).toLowerCase()));
+    const liveEmails = new Set(liveUsers.map((u) => String(u.email).toLowerCase()));
     const demoMapped = DEMO_USERS.filter((d) => !liveEmails.has(d.email.toLowerCase())).map((d) => ({
       ...d,
       isDemo: true,
       role: demoUserOverrides[d.id]?.role ?? d.role,
       isActive: demoUserOverrides[d.id]?.isActive ?? d.isActive,
     }));
-    return [...liveUsers.map((u: any) => ({ ...u, isDemo: false })), ...demoMapped];
+    return [...liveUsers.map((u) => ({ ...u, isDemo: false })), ...demoMapped];
   }, [liveUsers, demoUserOverrides]);
 
   const allBookings = useMemo(() => {
-    const livePnrs = new Set(liveBookings.map((b: any) => String(b.pnr).toUpperCase()));
+    const livePnrs = new Set(liveBookings.map((b) => String(b.pnr).toUpperCase()));
     const demoFiltered = DEMO_BOOKINGS.filter((d) => !livePnrs.has(d.pnr.toUpperCase())).map((d) => ({
       ...d,
       isDemo: true,
     }));
-    return [...liveBookings.map((b: any) => ({ ...b, isDemo: false })), ...demoFiltered];
+    return [...liveBookings.map((b) => ({ ...b, isDemo: false })), ...demoFiltered];
   }, [liveBookings]);
 
   const allRefunds = useMemo(() => {
-    const liveIds = new Set(liveRefunds.map((r: any) => r.id));
+    const liveIds = new Set(liveRefunds.map((r) => r.id));
     const demoMapped = DEMO_REFUNDS.filter((d) => !liveIds.has(d.id)).map((d) => ({
       ...d,
       isDemo: true,
       status: demoRefundOverrides[d.id] ?? d.status,
     }));
-    return [...liveRefunds.map((r: any) => ({ ...r, isDemo: false })), ...demoMapped];
+    return [...liveRefunds.map((r) => ({ ...r, isDemo: false })), ...demoMapped];
   }, [liveRefunds, demoRefundOverrides]);
 
   const allTickets = useMemo(() => {
-    const liveIds = new Set(liveTickets.map((t: any) => t.id));
+    const liveIds = new Set(liveTickets.map((t) => t.id));
     const demoMapped = DEMO_TICKETS.filter((d) => !liveIds.has(d.id)).map((d) => ({
       ...d,
       isDemo: true,
       status: demoTicketOverrides[d.id]?.status ?? d.status,
       resolutionNotes: demoTicketOverrides[d.id]?.resolutionNotes ?? d.resolutionNotes,
     }));
-    return [...liveTickets.map((t: any) => ({ ...t, isDemo: false })), ...demoMapped];
+    return [...liveTickets.map((t) => ({ ...t, isDemo: false })), ...demoMapped];
   }, [liveTickets, demoTicketOverrides]);
 
   const auditLogs = useMemo(() => {
@@ -406,7 +406,7 @@ export function AdminDashboard() {
       SUPPORT: 0,
       ADMIN: 0,
     };
-    allUsers.forEach((u: any) => {
+    allUsers.forEach((u) => {
       const r = u.role as PlatformRole;
       if (counts[r] !== undefined) counts[r] += 1;
     });
@@ -414,19 +414,19 @@ export function AdminDashboard() {
   }, [allUsers]);
 
   const openSupportCount = useMemo(
-    () => allTickets.filter((t: any) => t.status === 'OPEN' || t.status === 'IN_PROGRESS').length,
+    () => allTickets.filter((t) => t.status === 'OPEN' || t.status === 'IN_PROGRESS').length,
     [allTickets]
   );
 
   const pendingRefundCount = useMemo(
-    () => allRefunds.filter((r: any) => r.status === 'PENDING').length,
+    () => allRefunds.filter((r) => r.status === 'PENDING').length,
     [allRefunds]
   );
 
   // Filtered datasets
   const usersList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allUsers.filter((u: any) => {
+    return allUsers.filter((u) => {
       if (userRoleFilter !== 'ALL' && u.role !== userRoleFilter) return false;
       if (!q) return true;
       return (
@@ -439,7 +439,7 @@ export function AdminDashboard() {
 
   const bookingsList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allBookings.filter((b: any) => {
+    return allBookings.filter((b) => {
       if (bookingCabinFilter !== 'ALL' && b.cabinClass !== bookingCabinFilter) return false;
       if (!q) return true;
       return (
@@ -452,7 +452,7 @@ export function AdminDashboard() {
 
   const refundsList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allRefunds.filter((r: any) => {
+    return allRefunds.filter((r) => {
       if (refundFilter !== 'ALL' && r.status !== refundFilter) return false;
       if (!q) return true;
       return (
@@ -476,7 +476,7 @@ export function AdminDashboard() {
 
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return allTickets.filter((t: any) => {
+    return allTickets.filter((t) => {
       if (supportStatusFilter !== 'ALL' && t.status !== supportStatusFilter) return false;
       if (!q) return true;
       return (
@@ -490,7 +490,7 @@ export function AdminDashboard() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return auditLogs;
     return auditLogs.filter(
-      (log: any) =>
+      (log) =>
         String(log.action).toLowerCase().includes(q) ||
         String(log.actorEmail).toLowerCase().includes(q) ||
         String(log.details).toLowerCase().includes(q)
@@ -628,9 +628,10 @@ export function AdminDashboard() {
         alliance: 'AeroNexa Alliance',
         logoColor: '#0284C7',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       soundSystem.play('error');
-      toast.error(err?.data?.error || 'Failed to add airline');
+      const apiError = err as { data?: { error?: string } };
+      toast.error(apiError.data?.error || 'Failed to add airline');
     }
   };
 
@@ -654,9 +655,10 @@ export function AdminDashboard() {
         latitude: '',
         longitude: '',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       soundSystem.play('error');
-      toast.error(err?.data?.error || 'Failed to add airport');
+      const apiError = err as { data?: { error?: string } };
+      toast.error(apiError.data?.error || 'Failed to add airport');
     }
   };
 
@@ -1270,7 +1272,7 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {allBookings.slice(0, 6).map((b: any) => (
+                  {allBookings.slice(0, 6).map((b) => (
                     <tr key={b.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                       <td className="py-3 pr-4 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">
                         {b.pnr}
@@ -1578,7 +1580,7 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {usersList.map((u: any) => (
+                {usersList.map((u) => (
                   <tr key={u.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3 font-medium text-slate-900 dark:text-white whitespace-nowrap">
                       {u.name}
@@ -1682,14 +1684,14 @@ export function AdminDashboard() {
                   downloadCsv(
                     'aeronexa-bookings.csv',
                     ['PNR', 'ContactEmail', 'Cabin', 'TripType', 'Status', 'PaymentStatus', 'TotalAmountUSD'],
-                    bookingsList.map((b: any) => [
+                    bookingsList.map((b) => [
                       b.pnr,
                       b.contactEmail || '',
-                      b.cabinClass,
-                      b.tripType,
+                      b.cabinClass ?? '',
+                      b.tripType ?? '',
                       b.status,
-                      b.paymentStatus,
-                      b.totalAmount,
+                      b.paymentStatus ?? '',
+                      b.totalAmount ?? 0,
                     ])
                   );
                   toast.success('Exported bookings CSV');
@@ -1714,7 +1716,7 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {bookingsList.map((b: any) => (
+                {bookingsList.map((b) => (
                   <tr key={b.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                     <td className="px-4 py-3 font-mono font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">
                       {b.pnr}
@@ -1820,7 +1822,7 @@ export function AdminDashboard() {
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
             <h2 className="font-display text-base font-bold">Registered Aircraft Inventory ({allAircraft.length})</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {allAircraft.map((a: any) => (
+              {allAircraft.map((a) => (
                 <div
                   key={a.id}
                   className="rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 text-xs space-y-1"
@@ -1875,7 +1877,7 @@ export function AdminDashboard() {
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredTickets.map((t: any) => (
+              {filteredTickets.map((t) => (
                 <div
                   key={t.id}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
@@ -1991,7 +1993,7 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {refundsList.map((r: any) => (
+                {refundsList.map((r) => (
                   <tr key={r.id}>
                     <td className="px-4 py-3 font-mono font-semibold whitespace-nowrap">REF-{r.id}</td>
                     <td className="px-4 py-3 text-xs">{r.reason}</td>
@@ -2206,7 +2208,7 @@ export function AdminDashboard() {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
               <h3 className="font-display text-sm font-bold">Partner Airlines ({allAirlines.length})</h3>
               <AutoHideScroll className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {allAirlines.map((al: any) => (
+                {allAirlines.map((al) => (
                   <div key={al.id} className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 pb-2">
                     <div>
                       <span className="font-mono font-bold text-sky-600 mr-2">{al.code}</span>
@@ -2221,7 +2223,7 @@ export function AdminDashboard() {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
               <h3 className="font-display text-sm font-bold">Airport Hubs ({allAirports.length})</h3>
               <AutoHideScroll className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {allAirports.map((ap: any) => (
+                {allAirports.map((ap) => (
                   <div key={ap.id} className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 pb-2">
                     <div>
                       <span className="font-mono font-bold text-sky-600 mr-2">{ap.code}</span>
@@ -2236,7 +2238,7 @@ export function AdminDashboard() {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
               <h3 className="font-display text-sm font-bold">Active Promo Pools ({allCoupons.length})</h3>
               <AutoHideScroll className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {allCoupons.map((c: any) => (
+                {allCoupons.map((c) => (
                   <div key={c.id} className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 pb-2">
                     <div>
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 mr-2">
@@ -2272,11 +2274,11 @@ export function AdminDashboard() {
                 downloadCsv(
                   'aeronexa-audit-logs.csv',
                   ['Action', 'ActorEmail', 'ActorRole', 'Resource', 'Details'],
-                  filteredAuditLogs.map((l: any) => [
+                  filteredAuditLogs.map((l) => [
                     l.action,
                     l.actorEmail,
-                    l.actorRole,
-                    `${l.resourceType}:${l.resourceId}`,
+                    l.actorRole ?? '',
+                    `${l.resourceType ?? ''}:${l.resourceId ?? ''}`,
                     l.details,
                   ])
                 );
@@ -2299,7 +2301,7 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredAuditLogs.map((log: any) => (
+                {filteredAuditLogs.map((log) => (
                   <tr key={log.id}>
                     <td className="px-4 py-3 font-mono font-semibold text-sky-600 whitespace-nowrap">{log.action}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
@@ -2328,7 +2330,7 @@ export function AdminDashboard() {
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Edit live runtime keys persisted in PostgreSQL (`platform_settings`). Blur an input to save immediately.
             </p>
-            {settings.map((s: any) => (
+            {settings.map((s) => (
               <div
                 key={s.key}
                 className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-3"

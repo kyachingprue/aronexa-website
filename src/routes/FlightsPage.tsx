@@ -40,6 +40,7 @@ import {
   useSearchFlightsQuery,
 } from '../store/services/api.ts';
 import { formatMoney, type CabinClass } from '../lib/business-logic.ts';
+import { findBookableInventoryFlight } from '../lib/flight-ticket-booking.ts';
 import type { FlightSearchResult } from '../lib/provider-gateway.ts';
 import type { FlightTicketRecord } from '../lib/flight-ticket-types.ts';
 
@@ -73,6 +74,7 @@ const TIME_WINDOWS: Array<{
 ];
 
 interface FlightsPageResult extends FlightSearchResult {
+  bookableFlight?: FlightSearchResult;
   demoOffer?: {
     cabinClass: CabinClass;
     fareAmount: number;
@@ -133,6 +135,7 @@ function formatProviderMoney(amount: number, currency: string): string {
 }
 
 function getResultFare(flight: FlightsPageResult, cabin: CabinClass): number {
+  if (flight.bookableFlight) return getCabinFare(flight.bookableFlight, cabin);
   return flight.demoOffer?.fareAmount ?? getCabinFare(flight, cabin);
 }
 
@@ -158,6 +161,8 @@ const AIRLINE_ALLIANCES: Record<string, string> = {
   SQ: 'Star Alliance',
 };
 
+const EMPTY_INVENTORY_FLIGHTS: FlightSearchResult[] = [];
+
 function getTicketCabinClass(cabinClass: string): CabinClass {
   const normalized = cabinClass.toLowerCase().replace(/[\s_-]/g, '');
   if (normalized === 'first' || normalized === 'firstclass') return 'FIRST';
@@ -166,7 +171,10 @@ function getTicketCabinClass(cabinClass: string): CabinClass {
   return 'ECONOMY';
 }
 
-function toFlightSearchResult(ticket: FlightTicketRecord): FlightsPageResult {
+function toFlightSearchResult(
+  ticket: FlightTicketRecord,
+  bookableFlight?: FlightSearchResult
+): FlightsPageResult {
   const { data } = ticket;
   const ticketCabin = getTicketCabinClass(data.cabinClass);
   const economyFare = data.fare.amount / CABIN_PRICE_FACTORS[ticketCabin];
@@ -175,8 +183,16 @@ function toFlightSearchResult(ticket: FlightTicketRecord): FlightsPageResult {
       (ticketCabin === cabin ? data.fare.amount : economyFare * CABIN_PRICE_FACTORS[cabin]) * 100
     ) / 100;
 
+  if (bookableFlight) {
+    return {
+      ...bookableFlight,
+      providerSource: 'POSTGRESQL_DEMO_TICKETS',
+      bookableFlight,
+    };
+  }
+
   return {
-    id: ticket.id,
+    id: -ticket.id,
     flightNumber: data.flightNumber,
     airline: {
       id: ticket.id,
@@ -299,10 +315,16 @@ export function FlightsPage() {
 
   const { data: ticketData, isLoading: areTicketsLoading } = useGetFlightTicketsQuery();
   const { data: airlinesData } = useGetAirlinesQuery();
-  const liveFlights: FlightsPageResult[] = data?.flights ?? [];
+  const liveFlights: FlightsPageResult[] = data?.flights ?? EMPTY_INVENTORY_FLIGHTS;
   const demoFlights = useMemo(
-    () => (ticketData?.tickets ?? []).map(toFlightSearchResult),
-    [ticketData]
+    () =>
+      (ticketData?.tickets ?? []).map((ticket) =>
+        toFlightSearchResult(
+          ticket,
+          findBookableInventoryFlight(ticket.data.flightNumber, liveFlights)
+        )
+      ),
+    [liveFlights, ticketData]
   );
   const isShowingDemoFlights =
     !isDuffelSearchRequested && (demoFlights.length > 0 || areTicketsLoading);
@@ -535,15 +557,21 @@ export function FlightsPage() {
     return chips;
   }, [search, currency, dispatch]);
 
-  const handleSelectFlight = (flight: FlightSearchResult, overrideCabin?: CabinClass) => {
+  const handleSelectFlight = (flight: FlightsPageResult, overrideCabin?: CabinClass) => {
     if (flight.providerSource === 'DUFFEL_LIVE') {
       toast.info('Duffel live offers are search-only and cannot be booked through this checkout.');
+      return;
+    }
+    const bookableFlight =
+      flight.providerSource === 'POSTGRESQL_DEMO_TICKETS' ? flight.bookableFlight : flight;
+    if (!bookableFlight) {
+      toast.info('This sample ticket is not linked to a bookable flight schedule.');
       return;
     }
     const chosenCabin = overrideCabin ?? search.cabinClass;
     dispatch(
       startBookingFlow({
-        outboundFlight: flight,
+        outboundFlight: bookableFlight,
         returnFlight: search.tripType === 'ROUND_TRIP' ? selectedReturnCandidate : null,
         cabinClass: chosenCabin,
         tripType: search.tripType,
@@ -806,7 +834,7 @@ export function FlightsPage() {
           )}
         </div>
         <div className="space-y-1 max-h-48 overflow-y-auto pr-1 sidebar-scroll" data-overflow="true">
-          {allAirlines.map((a: any) => {
+          {allAirlines.map((a) => {
             const checked = search.airlines.includes(a.code);
             const count = facetCounts.airlineCounts.get(a.code) ?? 0;
             return (
@@ -1209,6 +1237,9 @@ export function FlightsPage() {
                   const fare = getResultFare(flight, search.cabinClass);
                   const totalTravelersFare = fare * travelerCount;
                   const isDuffelOffer = Boolean(flight.duffelOffer);
+                  const isUnbookableDemo =
+                    flight.providerSource === 'POSTGRESQL_DEMO_TICKETS' &&
+                    !flight.bookableFlight;
                   const fareDisplay = flight.duffelOffer
                     ? formatProviderMoney(
                         flight.duffelOffer.totalAmount,
@@ -1287,7 +1318,7 @@ export function FlightsPage() {
                                 </span>
                                 {flight.providerSource === 'POSTGRESQL_DEMO_TICKETS' && (
                                   <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                                    Demo
+                                    {isUnbookableDemo ? 'Demo only' : 'Demo'}
                                   </span>
                                 )}
                                 {isDuffelOffer ? (
@@ -1395,14 +1426,26 @@ export function FlightsPage() {
                                 type="button"
                                 data-sound="route"
                                 onClick={() => handleSelectFlight(flight)}
-                                disabled={isDuffelOffer}
-                                title={isDuffelOffer ? 'Duffel offers are search-only' : undefined}
+                                disabled={isDuffelOffer || isUnbookableDemo}
+                                title={
+                                  isDuffelOffer
+                                    ? 'Duffel offers are search-only'
+                                    : isUnbookableDemo
+                                      ? 'This sample ticket is not linked to a bookable flight'
+                                      : undefined
+                                }
                                 className={`inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-sky-500 hover:bg-slate-800 dark:hover:bg-sky-400 px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 transition-colors whitespace-nowrap shrink-0 ${
-                                  isDuffelOffer ? 'cursor-not-allowed opacity-60' : ''
+                                  isDuffelOffer || isUnbookableDemo ? 'cursor-not-allowed opacity-60' : ''
                                 }`}
                               >
-                                <span>{isDuffelOffer ? 'Search only' : 'Select Flight'}</span>
-                                {!isDuffelOffer && <ArrowRight className="h-3.5 w-3.5" />}
+                                <span>
+                                  {isDuffelOffer
+                                    ? 'Search only'
+                                    : isUnbookableDemo
+                                      ? 'Demo only'
+                                      : 'Select Flight'}
+                                </span>
+                                {!isDuffelOffer && !isUnbookableDemo && <ArrowRight className="h-3.5 w-3.5" />}
                               </button>
                             </div>
                           </div>
@@ -1479,8 +1522,16 @@ export function FlightsPage() {
                                       type="button"
                                       data-sound="route"
                                       onClick={() => handleSelectFlight(flight, cab.id)}
+                                      disabled={isUnbookableDemo}
+                                      title={
+                                        isUnbookableDemo
+                                          ? 'This sample ticket is not linked to a bookable flight'
+                                          : undefined
+                                      }
                                       className={`text-left rounded-xl border p-3 transition-all hover:border-sky-500 ${
-                                        isSelectedCab
+                                        isUnbookableDemo
+                                          ? 'cursor-not-allowed opacity-60 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70'
+                                          : isSelectedCab
                                           ? 'border-sky-500 bg-white dark:bg-slate-900 ring-1 ring-sky-500/30'
                                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70'
                                       }`}

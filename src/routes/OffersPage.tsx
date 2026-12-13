@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Copy,
   CreditCard,
-  Plane,
   ShieldCheck,
   Tag,
   Ticket,

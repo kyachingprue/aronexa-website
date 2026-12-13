@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpDown,
-  Award,
   Check,
   Compass,
   Globe2,
@@ -14,7 +13,6 @@ import {
   Search,
   ShieldCheck,
   Star,
-  Users,
   Wifi,
   X,
 } from 'lucide-react';

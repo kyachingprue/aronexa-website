@@ -75,6 +75,7 @@ import {
   SUPPORT_CHANNEL_METRICS,
   SUPPORT_MACROS,
   SUPPORT_VOLUME_BY_TIMEFRAME,
+  type DemoSupportTicket,
   type SupportShiftFilter,
   type SupportTimeframe,
 } from './supportData.ts';
@@ -235,7 +236,7 @@ export function SupportDashboard() {
       }
     >
   >({});
-  const [demoLocalCreatedTickets, setDemoLocalCreatedTickets] = useState<any[]>([]);
+  const [demoLocalCreatedTickets, setDemoLocalCreatedTickets] = useState<DemoSupportTicket[]>([]);
   const [demoBookingCancelled, setDemoBookingCancelled] = useState<Record<number, boolean>>({});
   const [demoRefundState, setDemoRefundState] = useState<Record<number, 'PENDING' | 'APPROVED' | 'REJECTED'>>({});
 
@@ -252,8 +253,14 @@ export function SupportDashboard() {
 
   // Merge live DB tickets + rich demo tickets
   const allTickets = useMemo(() => {
-    const live = (supportData?.supportTickets ?? []).map((t: any) => {
-      let parsedMessages: Array<any> = [];
+    const live = (supportData?.supportTickets ?? []).map((t) => {
+      let parsedMessages: Array<{
+        senderName: string;
+        senderRole: string;
+        timestamp: string;
+        text: string;
+        isInternal?: boolean;
+      }> = [];
       try {
         parsedMessages = JSON.parse(t.messagesJson || '[]');
       } catch {
@@ -312,7 +319,7 @@ export function SupportDashboard() {
 
   // Merge live bookings + rich demo PNR records
   const allBookings = useMemo(() => {
-    const live = (bookingsData?.bookings ?? []).map((b: any) => ({
+    const live = (bookingsData?.bookings ?? []).map((b) => ({
       id: b.id,
       pnr: b.pnr,
       passengerName: b.contactName || 'Booked Passenger',
@@ -361,7 +368,7 @@ export function SupportDashboard() {
 
   // Merge live refunds + demo refunds
   const allRefunds = useMemo(() => {
-    const live = (refundsData?.refunds ?? []).map((r: any) => ({
+    const live = (refundsData?.refunds ?? []).map((r) => ({
       id: r.id,
       pnr: r.pnr || `PNR-${r.bookingId || r.id}`,
       passengerEmail: r.passengerEmail || 'traveler@aeronexa.io',
@@ -1131,7 +1138,7 @@ export function SupportDashboard() {
 
                   {/* Conversation Thread */}
                   <AutoHideScroll className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                    {activeTicket.messages.map((m: any, idx: number) => (
+                    {activeTicket.messages.map((m, idx: number) => (
                       <div
                         key={idx}
                         className={`rounded-lg p-3.5 text-sm border ${

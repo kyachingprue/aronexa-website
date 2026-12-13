@@ -358,7 +358,7 @@ async function runSeed(): Promise<void> {
       },
     ]).onConflictDoNothing();
 
-    const [pay1] = await db
+    await db
       .insert(payments)
       .values({
         bookingId: b1.id,
@@ -440,7 +440,7 @@ async function runSeed(): Promise<void> {
       expiresAt: makeDate(30, 0),
     }).onConflictDoNothing();
 
-    const [pay2] = await db
+    await db
       .insert(payments)
       .values({
         bookingId: b2.id,

@@ -9,12 +9,10 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  CreditCard,
   FileText,
   HelpCircle,
   LifeBuoy,
   Luggage,
-  Plane,
   Search,
   Send,
   ShieldCheck,
@@ -324,9 +322,10 @@ export function HelpPage() {
       setTicketMessage('');
       setSelectedBookingId('');
       toast.success('Support ticket logged to resolution queue');
-    } catch (err: any) {
+    } catch (err: unknown) {
       soundSystem.play('error');
-      toast.error(err?.data?.error || 'Could not submit support ticket');
+      const apiError = err as { data?: { error?: string } };
+      toast.error(apiError.data?.error || 'Could not submit support ticket');
     }
   };
 

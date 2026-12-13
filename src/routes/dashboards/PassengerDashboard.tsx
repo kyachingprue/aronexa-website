@@ -215,8 +215,9 @@ export function PassengerDashboard() {
     try {
       const res = await cancelBooking({ bookingId, reason: 'Passenger cancelled via dashboard' }).unwrap();
       toast.success(`PNR ${pnr} cancelled. Refund estimate: ${formatMoney(res.refundEstimate.refundAmount, currency)}`);
-    } catch (err: any) {
-      toast.error(err?.data?.error || 'Could not cancel booking');
+    } catch (err: unknown) {
+      const apiError = err as { data?: { error?: string } };
+      toast.error(apiError.data?.error || 'Could not cancel booking');
     }
   };
 
@@ -525,7 +526,7 @@ export function PassengerDashboard() {
                       {b.outboundFlight?.origin?.code} → {b.outboundFlight?.destination?.code} ({b.outboundFlight?.flightNumber})
                     </div>
                     <div className="text-xs text-slate-500">
-                      Departure: {b.outboundFlight ? new Date(b.outboundFlight.departureTime).toUTCString().slice(0, 22) : ''}
+                      Departure: {b.outboundFlight?.departureTime ? new Date(b.outboundFlight.departureTime).toUTCString().slice(0, 22) : ''}
                     </div>
                   </div>
                   <div className="text-right space-y-2">
@@ -622,7 +623,7 @@ export function PassengerDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {(loyaltyData?.transactions ?? []).map((tx: any) => (
+                {(loyaltyData?.transactions ?? []).map((tx) => (
                   <tr key={tx.id}>
                     <td className="px-4 py-3">{tx.description}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{tx.type}</td>
@@ -704,7 +705,7 @@ export function PassengerDashboard() {
           <div className="lg:col-span-7 space-y-4">
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
               <h3 className="font-display text-base font-bold">Refund Requests</h3>
-              {(refundsData?.refunds ?? []).map((r: any) => (
+              {(refundsData?.refunds ?? []).map((r) => (
                 <div key={r.id} className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 text-sm">
                   <div>
                     <div className="font-medium">{r.reason}</div>
@@ -716,7 +717,7 @@ export function PassengerDashboard() {
             </div>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
               <h3 className="font-display text-base font-bold">My Support Tickets</h3>
-              {(supportData?.supportTickets ?? []).map((st: any) => (
+              {(supportData?.supportTickets ?? []).map((st) => (
                 <div key={st.id} className="border-b border-slate-100 dark:border-slate-800 pb-2 text-sm">
                   <div className="flex justify-between">
                     <span className="font-semibold">{st.ticketCode} · {st.subject}</span>

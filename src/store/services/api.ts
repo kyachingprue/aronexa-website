@@ -52,6 +52,7 @@ export interface AircraftRecord {
   seatMapConfig: string;
   status: string;
   createdAt: string;
+  airlineName?: string | null;
 }
 
 export interface OperatorManifestRecord {
@@ -96,6 +97,143 @@ export interface AgentOverviewData {
   payments: AgentPaymentRecord[];
 }
 
+export interface BookingRecord {
+  id: number;
+  pnr: string;
+  contactName?: string | null;
+  contactEmail?: string | null;
+  cabinClass?: string | null;
+  status: string;
+  totalAmount?: string | number | null;
+  tripType?: string | null;
+  route?: string | null;
+  outboundFlight?: {
+    flightNumber?: string | null;
+    departureTime?: string | null;
+    arrivalTime?: string | null;
+    terminal?: string | null;
+    airline?: { name?: string | null } | null;
+    origin?: { code: string; city?: string | null } | null;
+    destination?: { code: string; city?: string | null } | null;
+  } | null;
+  paymentStatus?: string | null;
+  tickets?: Array<{
+    id: number;
+    passengerId: number;
+    ticketNumber: string;
+    seatNumber: string;
+    gate: string;
+    boardingGroup: string;
+    cabinClass: string;
+    qrPayload: string;
+  }>;
+  passengers?: Array<{
+    id: number;
+    firstName: string;
+    lastName: string;
+  }>;
+  [key: string]: unknown;
+}
+
+export interface RefundRecord {
+  id: number;
+  bookingId: number;
+  pnr?: string | null;
+  passengerEmail?: string | null;
+  reason?: string | null;
+  tierRule?: string | null;
+  amount?: string | number | null;
+  status: string;
+  [key: string]: unknown;
+}
+
+export interface SupportTicketRecord {
+  id: number;
+  ticketCode?: string | null;
+  subject: string;
+  category: string;
+  priority: string;
+  status: string;
+  message?: string | null;
+  messagesJson?: string | null;
+  passengerName?: string | null;
+  passengerEmail?: string | null;
+  pnr?: string | null;
+  resolutionNotes?: string | null;
+  ticket?: { id: number };
+  [key: string]: unknown;
+}
+
+export interface LoyaltyTransactionRecord {
+  id: number;
+  description: string;
+  type: string;
+  points: number;
+}
+
+export interface CouponRecord {
+  id: number;
+  code: string;
+  description: string;
+  discountType: 'PERCENTAGE' | 'FIXED';
+  discountValue: number;
+  minSpend: number | string;
+  maxUses: number;
+  usedCount: number;
+  expiresAt: string;
+}
+
+export interface ReviewRecord {
+  id: number;
+  airlineCode: string;
+  flightNumber: string;
+  rating: number;
+  title: string;
+  comment: string;
+  reviewerName: string;
+  isVerified: boolean;
+  createdAt: string;
+  airlineName?: string;
+  verifiedBooking?: boolean;
+}
+
+export interface AdminOverviewData {
+  metrics: {
+    totalRevenue: number;
+    totalBookings: number;
+    totalUsers: number;
+    totalAirlines: number;
+    totalAirports: number;
+    pendingRefunds: number;
+  };
+  users: Array<{
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    isActive: boolean;
+    loyaltyTier?: string | null;
+    loyaltyPoints?: number | null;
+  }>;
+  bookings: BookingRecord[];
+  refunds: RefundRecord[];
+  supportTickets: SupportTicketRecord[];
+  auditLogs: Array<{
+    id: number;
+    action: string;
+    actorEmail: string;
+    details: string;
+    actorRole?: string | null;
+    resourceType?: string | null;
+    resourceId?: number | null;
+  }>;
+  settings: Array<{
+    id: number;
+    key: string;
+    value: string;
+  }>;
+}
+
 export const api = createApi({
   reducerPath: 'aeronexaApi',
   baseQuery: fetchBaseQuery({
@@ -137,10 +275,10 @@ export const api = createApi({
     getAircraft: builder.query<{ aircraft: AircraftRecord[] }, void>({
       query: () => '/aircraft',
     }),
-    getCoupons: builder.query<{ coupons: Array<Record<string, any>> }, void>({
+    getCoupons: builder.query<{ coupons: CouponRecord[] }, void>({
       query: () => '/coupons',
     }),
-    getReviews: builder.query<{ reviews: Array<Record<string, any>> }, void>({
+    getReviews: builder.query<{ reviews: ReviewRecord[] }, void>({
       query: () => '/reviews',
     }),
     searchFlights: builder.query<
@@ -203,11 +341,11 @@ export const api = createApi({
       }),
       invalidatesTags: ['Seats'],
     }),
-    getBookings: builder.query<{ bookings: Array<Record<string, any>> }, void>({
+    getBookings: builder.query<{ bookings: BookingRecord[] }, void>({
       query: () => '/bookings',
       providesTags: ['Bookings'],
     }),
-    createBooking: builder.mutation<Record<string, any>, Record<string, any>>({
+    createBooking: builder.mutation<BookingRecord & { id: number }, Record<string, unknown>>({
       query: (body) => ({
         url: '/bookings',
         method: 'POST',
@@ -215,7 +353,7 @@ export const api = createApi({
       }),
       invalidatesTags: ['Bookings', 'Seats', 'Flights', 'Notifications', 'Loyalty', 'AgentOverview', 'AdminOverview'],
     }),
-    cancelBooking: builder.mutation<Record<string, any>, { bookingId: number; reason?: string }>({
+    cancelBooking: builder.mutation<RefundRecord & { refundEstimate: { refundAmount: number } }, { bookingId: number; reason?: string }>({
       query: ({ bookingId, reason }) => ({
         url: `/bookings/${bookingId}/cancel`,
         method: 'POST',
@@ -262,34 +400,34 @@ export const api = createApi({
         }
       },
     }),
-    getLoyalty: builder.query<{ points: number; tier: string; transactions: Array<Record<string, any>> }, void>({
+    getLoyalty: builder.query<{ points: number; tier: string; transactions: LoyaltyTransactionRecord[] }, void>({
       query: () => '/loyalty',
       providesTags: ['Loyalty'],
     }),
-    getSupportTickets: builder.query<{ supportTickets: Array<Record<string, any>> }, void>({
+    getSupportTickets: builder.query<{ supportTickets: SupportTicketRecord[] }, void>({
       query: () => '/support-tickets',
       providesTags: ['SupportTickets'],
     }),
     createSupportTicket: builder.mutation<
-      Record<string, any>,
+      SupportTicketRecord,
       { subject: string; category: string; priority: string; message: string; bookingId?: number }
     >({
       query: (body) => ({ url: '/support-tickets', method: 'POST', body }),
       invalidatesTags: ['SupportTickets'],
     }),
     replySupportTicket: builder.mutation<
-      Record<string, any>,
+      Record<string, unknown>,
       { id: number; message: string; status?: string }
     >({
       query: ({ id, ...body }) => ({ url: `/support-tickets/${id}/reply`, method: 'POST', body }),
       invalidatesTags: ['SupportTickets', 'Notifications'],
     }),
-    getRefunds: builder.query<{ refunds: Array<Record<string, any>> }, void>({
+    getRefunds: builder.query<{ refunds: RefundRecord[] }, void>({
       query: () => '/refunds',
       providesTags: ['Refunds'],
     }),
     decideRefund: builder.mutation<
-      Record<string, any>,
+      Record<string, unknown>,
       { id: number; decision: 'APPROVED' | 'REJECTED'; reviewNotes?: string }
     >({
       query: ({ id, ...body }) => ({ url: `/refunds/${id}/decision`, method: 'POST', body }),
@@ -299,11 +437,11 @@ export const api = createApi({
       query: () => '/agent/overview',
       providesTags: ['AgentOverview'],
     }),
-    createFlight: builder.mutation<Record<string, any>, Record<string, any>>({
+    createFlight: builder.mutation<Record<string, unknown>, Record<string, unknown>>({
       query: (body) => ({ url: '/operator/flights', method: 'POST', body }),
       invalidatesTags: ['Flights'],
     }),
-    updateFlight: builder.mutation<Record<string, any>, { id: number; patch: Record<string, any> }>({
+    updateFlight: builder.mutation<Record<string, unknown>, { id: number; patch: Record<string, unknown> }>({
       query: ({ id, patch }) => ({ url: `/operator/flights/${id}`, method: 'PATCH', body: patch }),
       invalidatesTags: ['Flights', 'Notifications'],
     }),
@@ -311,30 +449,30 @@ export const api = createApi({
       query: (flightId) => `/operator/manifest/${flightId}`,
       providesTags: ['Manifest'],
     }),
-    getAdminOverview: builder.query<Record<string, any>, void>({
+    getAdminOverview: builder.query<AdminOverviewData, void>({
       query: () => '/admin/overview',
       providesTags: ['AdminOverview'],
     }),
     updateUserRole: builder.mutation<
-      Record<string, any>,
+      Record<string, unknown>,
       { id: number; role?: string; isActive?: boolean }
     >({
       query: ({ id, ...body }) => ({ url: `/admin/users/${id}/role`, method: 'PATCH', body }),
       invalidatesTags: ['AdminOverview'],
     }),
-    updatePlatformSetting: builder.mutation<Record<string, any>, { key: string; value: string }>({
+    updatePlatformSetting: builder.mutation<Record<string, unknown>, { key: string; value: string }>({
       query: (body) => ({ url: '/admin/settings', method: 'POST', body }),
       invalidatesTags: ['AdminOverview'],
     }),
     createAirline: builder.mutation<
-      Record<string, any>,
+      Record<string, unknown>,
       { code: string; name: string; country: string; alliance: string; logoColor: string }
     >({
       query: (body) => ({ url: '/admin/airlines', method: 'POST', body }),
       invalidatesTags: ['Airlines', 'AdminOverview'],
     }),
     createAirport: builder.mutation<
-      Record<string, any>,
+      Record<string, unknown>,
       {
         code: string;
         name: string;
