@@ -9,6 +9,7 @@ const VALID_SOUNDS = new Set<string>([
   'dashboardRoute',
   'toggle',
   'seat',
+  'swipe',
   'success',
   'error',
 ]);
@@ -85,6 +86,51 @@ export function SoundSync() {
 
     document.addEventListener('click', handleClickCapture, true);
     return () => document.removeEventListener('click', handleClickCapture, true);
+  }, []);
+
+  useEffect(() => {
+    let pointerStart:
+      | { x: number; y: number; startedAt: number }
+      | null = null;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !(event.target instanceof Element)) return;
+      const target = event.target.closest('[data-swipe-sound="true"]');
+      if (!target || event.target.closest('button, a, input, select, textarea, [role="button"]')) {
+        pointerStart = null;
+        return;
+      }
+      pointerStart = {
+        x: event.clientX,
+        y: event.clientY,
+        startedAt: performance.now(),
+      };
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      const start = pointerStart;
+      pointerStart = null;
+      if (!start || event.pointerType !== 'touch') return;
+
+      const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+      const elapsed = performance.now() - start.startedAt;
+      if (distance >= 56 && elapsed <= 900) {
+        soundSystem.play('swipe');
+      }
+    };
+
+    const clearPointerStart = () => {
+      pointerStart = null;
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown, { capture: true, passive: true });
+    document.addEventListener('pointerup', handlePointerUp, { capture: true, passive: true });
+    document.addEventListener('pointercancel', clearPointerStart, true);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('pointerup', handlePointerUp, true);
+      document.removeEventListener('pointercancel', clearPointerStart, true);
+    };
   }, []);
 
   return null;

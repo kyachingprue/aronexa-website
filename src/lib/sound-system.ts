@@ -4,6 +4,7 @@ export type SoundEffectType =
   | 'dashboardRoute'
   | 'toggle'
   | 'seat'
+  | 'swipe'
   | 'success'
   | 'error';
 
@@ -78,8 +79,12 @@ class AviationSoundEngine {
 
     // Prevent double triggers across click + route change within short burst
     const channel =
-      effect === 'route' || effect === 'dashboardRoute' ? 'navigation' : 'ui';
-    const cooldown = channel === 'navigation' ? 140 : 40;
+      effect === 'route' || effect === 'dashboardRoute'
+        ? 'navigation'
+        : effect === 'swipe'
+          ? 'gesture'
+          : 'ui';
+    const cooldown = channel === 'navigation' ? 140 : channel === 'gesture' ? 260 : 40;
     if (now - (this.lastPlayedByChannel[channel] ?? 0) < cooldown) {
       return;
     }
@@ -170,6 +175,25 @@ class AviationSoundEngine {
           startOffset: 0.03,
           duration: 0.15,
           gain: 0.045,
+        });
+        break;
+      }
+
+      case 'swipe': {
+        this.playTone(ctx, {
+          freq: 260,
+          endFreq: 620,
+          type: 'sine',
+          duration: 0.16,
+          gain: 0.032,
+        });
+        this.playTone(ctx, {
+          freq: 520,
+          endFreq: 780,
+          type: 'triangle',
+          startOffset: 0.035,
+          duration: 0.12,
+          gain: 0.018,
         });
         break;
       }

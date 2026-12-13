@@ -308,6 +308,7 @@ export function DashboardShell({
             onScroll={handleNavScroll}
             data-overflow={navOverflow ? 'true' : 'false'}
             data-scrolling={navScrolling ? 'true' : 'false'}
+            data-swipe-sound="true"
             className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth sidebar-scroll"
           >
             <div className="relative min-h-full py-4 px-2.5 space-y-1">
@@ -765,6 +766,7 @@ export function DashboardShell({
           ref={mainScrollRef}
           onScroll={handleMainScroll}
           data-scrolling={mainScrolling ? 'true' : 'false'}
+          data-swipe-sound="true"
           className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth subtle-scroll p-4 sm:p-6 lg:p-8"
         >
           <div className={`transition-[max-width] duration-200 ${isFluid ? 'w-full max-w-none' : 'mx-auto max-w-7xl'}`}>

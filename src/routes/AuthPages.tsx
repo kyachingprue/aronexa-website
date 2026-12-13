@@ -61,15 +61,11 @@ function getBookingReturnPath(state: unknown): string | undefined {
   return state.from === '/booking' ? '/booking' : undefined;
 }
 
-// Configure your own demo credentials here.
-// Keep these as demo-only accounts. Any credentials placed in frontend code
-// are visible to visitors in the browser bundle.
 const DEMO_ACCOUNTS: Array<{
   role: UserRole;
   title: string;
   desc: string;
   email: string;
-  password: string;
   icon: typeof UserRound;
 }> = [
     {
@@ -77,7 +73,6 @@ const DEMO_ACCOUNTS: Array<{
       title: 'Passenger',
       desc: 'Bookings, interactive seat map, boarding passes & loyalty points',
       email: 'kyachingpruemarma5@gmail.com',
-      password: '@Kyachingprue123',
       icon: UserRound,
     },
     {
@@ -85,7 +80,6 @@ const DEMO_ACCOUNTS: Array<{
       title: 'Travel Agent',
       desc: 'Customer bookings, agency commission tracking & revenue reports',
       email: 'aongkyaching.info@gmail.com',
-      password: '@Aongkyaching123',
       icon: BriefcaseBusiness,
     },
     {
@@ -93,7 +87,6 @@ const DEMO_ACCOUNTS: Array<{
       title: 'Airline Operator',
       desc: 'Flight creation, gate/crew assignment & flight status updates',
       email: 'kyachingmarma413@gmail.com',
-      password: '@Sachingprue123',
       icon: Building2,
     },
     {
@@ -101,7 +94,6 @@ const DEMO_ACCOUNTS: Array<{
       title: 'Customer Support',
       desc: 'Support tickets, booking verification & refund assistance',
       email: 'sachingprue.info@gmail.com',
-      password: '@Sachingprue123',
       icon: BadgeCheck,
     },
     {
@@ -109,7 +101,6 @@ const DEMO_ACCOUNTS: Array<{
       title: 'Super Admin',
       desc: 'Global analytics, role management, refund approvals & audit logs',
       email: 'enuchingchowdhury.info@gmail.com',
-      password: '@Enuching123',
       icon: Shield,
     },
   ];
@@ -119,7 +110,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Start with an empty form. Credentials are filled only after role selection.
+  // Role selection fills the account email; the password stays private.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
@@ -128,10 +119,10 @@ export function LoginPage() {
 
   const handleRoleSelect = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setEmail(account.email);
-    setPassword(account.password);
+    setPassword('');
     setSelectedRole(account.role);
     setPasswordVisible(false);
-    toast.success(`${account.title} credentials filled successfully.`);
+    toast.info(`${account.title} selected. Enter the account password to continue.`);
   };
 
   const completeSignIn = (user: ClientUser, token: string) => {
@@ -297,8 +288,7 @@ export function LoginPage() {
         </div>
 
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Select a role to automatically fill both its configured email address
-          and password into the sign-in form.
+          Select an account to fill its email. Enter its private password to access the assigned workspace.
         </p>
 
         <div className="space-y-2.5">
@@ -369,9 +359,7 @@ export function LoginPage() {
         <div className="flex items-start gap-2 rounded-lg border border-sky-200/70 bg-sky-50/70 p-3 dark:border-sky-500/20 dark:bg-sky-500/5">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
           <p className="text-[11px] leading-relaxed text-sky-800 dark:text-sky-300">
-            Configure the five email/password pairs in DEMO_ACCOUNTS above.
-            These demo users must already exist in your database with matching
-            roles and passwords.
+            Account passwords are never stored in this public page. Your backend verifies each password and enforces the account&apos;s role.
           </p>
         </div>
       </div>
