@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Image from 'next/image';
@@ -101,6 +102,9 @@ export function DashboardShell({
   const isFluid = dashboardLayout === 'fluid';
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [portalRoot] = useState<HTMLElement | null>(() =>
+    typeof document === 'undefined' ? null : document.body
+  );
   const [notifOpen, setNotifOpen] = useState(false);
   const notificationReadAttemptedRef = useRef(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -427,65 +431,71 @@ export function DashboardShell({
         </div>
       </aside>
 
-      {/* Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 md:hidden flex">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-950/60"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.div
-              initial={{ x: -260 }}
-              animate={{ x: 0 }}
-              exit={{ x: -260 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="relative h-full w-[min(88vw,16rem)] bg-white dark:bg-slate-900 flex flex-col z-10 border-r border-slate-200 dark:border-slate-800"
-            >
-              <div className="shrink-0 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 p-4">
-                <span className="font-display font-bold text-slate-900 dark:text-white">AeroNexa</span>
-                <button
-                  type="button"
-                  data-sound="toggle"
-                  aria-label="Close navigation drawer"
+      {portalRoot &&
+        createPortal(
+          <AnimatePresence>
+            {mobileOpen && (
+              <div className="fixed inset-0 z-50 flex h-dvh overflow-hidden md:hidden">
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 bg-slate-950/60"
                   onClick={() => setMobileOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                />
+                <motion.div
+                  initial={{ x: -260 }}
+                  animate={{ x: 0 }}
+                  exit={{ x: -260 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Dashboard navigation"
+                  className="relative z-10 flex h-full max-h-dvh min-h-0 w-[min(88vw,16rem)] shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900"
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0 overflow-y-auto scroll-smooth sidebar-scroll p-4 space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const active = item.id === activeTab;
-                  return (
+                  <div className="flex shrink-0 items-center justify-between border-b border-slate-200 p-4 dark:border-slate-800">
+                    <span className="font-display font-bold text-slate-900 dark:text-white">AeroNexa</span>
                     <button
-                      key={item.id}
                       type="button"
-                      data-sound="dashboardRoute"
-                      onClick={() => {
-                        onSelectTab(item.id);
-                        setMobileOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
-                        active
-                          ? 'bg-gradient-to-r from-sky-600 to-violet-600 text-white'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
+                      data-sound="toggle"
+                      aria-label="Close navigation drawer"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <X className="h-5 w-5" />
                     </button>
-                  );
-                })}
+                  </div>
+                  <div className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain scroll-smooth sidebar-scroll p-4">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = item.id === activeTab;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          data-sound="dashboardRoute"
+                          onClick={() => {
+                            onSelectTab(item.id);
+                            setMobileOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
+                            active
+                              ? 'bg-gradient-to-r from-sky-600 to-violet-600 text-white'
+                              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </div>
+            )}
+          </AnimatePresence>,
+          portalRoot
         )}
-      </AnimatePresence>
 
       {/* Main Column: Fixed Header + Independently Scrollable Vertical Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
@@ -675,11 +685,11 @@ export function DashboardShell({
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-3 z-50 space-y-2">
+                <div className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] space-y-2 overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(20rem,calc(100vw-1.5rem))]">
                   <div className="text-xs font-semibold text-slate-900 dark:text-white px-1">
                     Notifications ({unreadCount} unread)
                   </div>
-                  <AutoHideScroll className="max-h-64 overflow-y-auto space-y-1.5">
+                  <AutoHideScroll className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain space-y-1.5 sm:max-h-64">
                     {notifications.length === 0 ? (
                       <div className="p-3 text-xs text-slate-500 text-center">No notifications yet</div>
                     ) : (
@@ -694,8 +704,8 @@ export function DashboardShell({
                               : 'bg-sky-50 dark:bg-sky-950/50 text-slate-900 dark:text-slate-100'
                           }`}
                         >
-                          <div className="font-semibold">{n.title}</div>
-                          <div className="mt-0.5 text-[11px] opacity-80">{n.message}</div>
+                          <div className="break-words font-semibold">{n.title}</div>
+                          <div className="mt-0.5 break-words text-[11px] opacity-80">{n.message}</div>
                         </button>
                       ))
                     )}

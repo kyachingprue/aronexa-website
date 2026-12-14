@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import Image from 'next/image';
@@ -12,6 +13,9 @@ import { t } from '../../lib/i18n.ts';
 export function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [portalRoot] = useState<HTMLElement | null>(() =>
+    typeof document === 'undefined' ? null : document.body
+  );
   const themeMenuRef = useRef<HTMLDivElement>(null);
   const themeButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -42,9 +46,11 @@ export function PublicNavbar() {
     const previousPaddingRight = document.body.style.paddingRight;
     const previousBodyWidth = document.body.style.width;
     const previousRootOverflowX = document.documentElement.style.overflowX;
+    const previousRootOverflowY = document.documentElement.style.overflowY;
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflowX = 'clip';
+    document.documentElement.style.overflowY = 'hidden';
     if (scrollbarWidth > 0) {
       const currentPaddingRight = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
       document.body.style.width = `calc(100% + ${scrollbarWidth}px)`;
@@ -81,6 +87,7 @@ export function PublicNavbar() {
       document.body.style.paddingRight = previousPaddingRight;
       document.body.style.width = previousBodyWidth;
       document.documentElement.style.overflowX = previousRootOverflowX;
+      document.documentElement.style.overflowY = previousRootOverflowY;
       document.removeEventListener('keydown', handleDrawerKeyDown);
       menuButton?.focus({ preventScroll: true });
     };
@@ -113,7 +120,8 @@ export function PublicNavbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:gap-6 sm:px-6">
         <Link
           to="/"
@@ -304,89 +312,93 @@ export function PublicNavbar() {
           </button>
         </div>
       </div>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.button
-            key="mobile-navigation-backdrop"
-            type="button"
-            aria-label="Close navigation menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm lg:hidden"
-          />
-        )}
-        {mobileOpen && (
-          <motion.aside
-            key="mobile-navigation-drawer"
-            id="mobile-navigation"
-            ref={mobileDrawerRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile navigation"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="fixed inset-y-0 right-0 z-[51] flex h-dvh w-[min(88vw,24rem)] flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950 lg:hidden"
-          >
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <span className="inline-flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
-                <Image
-                  src="/airplane-mode.png"
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="h-8 w-8 rounded-full object-contain"
+      </header>
+      {portalRoot &&
+        createPortal(
+          <AnimatePresence>
+            {mobileOpen && (
+              <>
+                <motion.button
+                  key="mobile-navigation-backdrop"
+                  type="button"
+                  aria-label="Close navigation menu"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm lg:hidden"
                 />
-                AeroNexa
-              </span>
-              <button
-                ref={mobileCloseButtonRef}
-                type="button"
-                data-sound="toggle"
-                aria-label="Close navigation menu"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+                <motion.aside
+                  key="mobile-navigation-drawer"
+                  id="mobile-navigation"
+                  ref={mobileDrawerRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Mobile navigation"
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+                  className="fixed inset-y-0 right-0 z-[51] flex h-dvh max-h-dvh w-[min(88vw,24rem)] flex-col overflow-hidden border-l border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl dark:border-slate-800 dark:bg-slate-950 lg:hidden"
+                >
+                  <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+                    <span className="inline-flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+                      <Image
+                        src="/airplane-mode.png"
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="h-8 w-8 rounded-full object-contain"
+                      />
+                      AeroNexa
+                    </span>
+                    <button
+                      ref={mobileCloseButtonRef}
+                      type="button"
+                      data-sound="toggle"
+                      aria-label="Close navigation menu"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-white"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
 
-            <nav aria-label="Mobile navigation links" className="flex-1 space-y-1 overflow-y-auto p-4">
-              {navLinks.map((item) => {
-                const active = isRouteActive(item.to);
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                      active
-                        ? 'border-l-2 border-sky-500 bg-sky-50 font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-900'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {active && <Plane className="h-3.5 w-3.5 rotate-45 text-sky-600 dark:text-sky-400" />}
-                  </Link>
-                );
-              })}
-              <Link
-                to={dashboardHref}
-                onClick={() => setMobileOpen(false)}
-                className="mt-3 block w-full rounded-lg bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white dark:bg-sky-500 dark:text-slate-950"
-              >
-                {user ? t(lang, 'openDashboard') : t(lang, 'signIn')}
-              </Link>
-            </nav>
-          </motion.aside>
+                  <nav aria-label="Mobile navigation links" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-4">
+                    {navLinks.map((item) => {
+                      const active = isRouteActive(item.to);
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                            active
+                              ? 'border-l-2 border-sky-500 bg-sky-50 font-semibold text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+                              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-900'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {active && <Plane className="h-3.5 w-3.5 rotate-45 text-sky-600 dark:text-sky-400" />}
+                        </Link>
+                      );
+                    })}
+                    <Link
+                      to={dashboardHref}
+                      onClick={() => setMobileOpen(false)}
+                      className="mt-3 block w-full rounded-lg bg-slate-900 px-4 py-3 text-center text-sm font-medium text-white dark:bg-sky-500 dark:text-slate-950"
+                    >
+                      {user ? t(lang, 'openDashboard') : t(lang, 'signIn')}
+                    </Link>
+                  </nav>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>,
+          portalRoot
         )}
-      </AnimatePresence>
-    </header>
+    </>
   );
 }
