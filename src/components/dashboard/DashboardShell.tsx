@@ -453,7 +453,14 @@ export function DashboardShell({
                   className="relative z-10 flex h-full max-h-dvh min-h-0 w-[min(88vw,16rem)] shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex shrink-0 items-center justify-between border-b border-slate-200 p-4 dark:border-slate-800">
-                    <span className="font-display font-bold text-slate-900 dark:text-white">AeroNexa</span>
+                    <Link
+                      to="/"
+                      title="AeroNexa Public Home"
+                      onClick={() => setMobileOpen(false)}
+                      className="font-display font-bold text-slate-900 dark:text-white"
+                    >
+                      AeroNexa
+                    </Link>
                     <button
                       type="button"
                       data-sound="toggle"
