@@ -84,8 +84,8 @@ const DEMO_ACCOUNTS: Array<{
       role: 'AGENT',
       title: 'Travel Agent',
       desc: 'Customer bookings, agency commission tracking & revenue reports',
-      email: 'aongkyaching.info@gmail.com',
-      password: '@Aongkyaching123',
+      email: 'agent@travel.com',
+      password: '@Agenda123',
       icon: BriefcaseBusiness,
     },
     {
