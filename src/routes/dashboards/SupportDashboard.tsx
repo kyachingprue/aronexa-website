@@ -241,10 +241,22 @@ export function SupportDashboard() {
   const [demoRefundState, setDemoRefundState] = useState<Record<number, 'PENDING' | 'APPROVED' | 'REJECTED'>>({});
 
   // Live API queries & mutations
-  const { data: supportData, isLoading: loadingSupport } = useGetSupportTicketsQuery();
-  const { data: bookingsData, isLoading: loadingBookings } = useGetBookingsQuery();
-  const { data: refundsData, isLoading: loadingRefunds } = useGetRefundsQuery();
-  const { data: flightsData, isLoading: loadingFlights } = useSearchFlightsQuery({});
+  const needsSupport = activeTab === 'overview' || activeTab === 'tickets';
+  const needsBookings = activeTab === 'verify';
+  const needsRefunds = activeTab === 'overview' || activeTab === 'refunds';
+  const needsFlights = activeTab === 'overview' || activeTab === 'disruptions';
+  const { data: supportData, isLoading: loadingSupport } = useGetSupportTicketsQuery(undefined, {
+    skip: !needsSupport,
+  });
+  const { data: bookingsData, isLoading: loadingBookings } = useGetBookingsQuery(undefined, {
+    skip: !needsBookings,
+  });
+  const { data: refundsData, isLoading: loadingRefunds } = useGetRefundsQuery(undefined, {
+    skip: !needsRefunds,
+  });
+  const { data: flightsData, isLoading: loadingFlights } = useSearchFlightsQuery({}, {
+    skip: !needsFlights,
+  });
 
   const [replyTicket] = useReplySupportTicketMutation();
   const [createTicket, { isLoading: creatingCase }] = useCreateSupportTicketMutation();

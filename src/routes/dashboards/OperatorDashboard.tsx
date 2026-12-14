@@ -65,10 +65,22 @@ export function OperatorDashboard() {
     basePriceFirst: 4400,
   });
 
-  const { data: flightsData, isLoading: loadingFlights } = useGetAllFlightsQuery();
-  const { data: airlinesData, isLoading: loadingAirlines } = useGetAirlinesQuery();
-  const { data: aircraftData, isLoading: loadingAircraft } = useGetAircraftQuery();
-  const { data: airportsData, isLoading: loadingAirports } = useGetAirportsQuery();
+  const needsFlights = ['overview', 'schedule', 'manifest', 'routes', 'analytics'].includes(activeTab);
+  const needsAirlines = activeTab === 'create' || activeTab === 'fleet';
+  const needsAircraft = ['overview', 'create', 'fleet', 'analytics'].includes(activeTab);
+  const needsAirports = activeTab === 'create';
+  const { data: flightsData, isLoading: loadingFlights } = useGetAllFlightsQuery(undefined, {
+    skip: !needsFlights,
+  });
+  const { data: airlinesData, isLoading: loadingAirlines } = useGetAirlinesQuery(undefined, {
+    skip: !needsAirlines,
+  });
+  const { data: aircraftData, isLoading: loadingAircraft } = useGetAircraftQuery(undefined, {
+    skip: !needsAircraft,
+  });
+  const { data: airportsData, isLoading: loadingAirports } = useGetAirportsQuery(undefined, {
+    skip: !needsAirports,
+  });
   const airlines: AirlineRecord[] = airlinesData?.airlines ?? [];
   const aircraft: AircraftRecord[] = aircraftData?.aircraft ?? [];
   const airports: AirportRecord[] = airportsData?.airports ?? [];

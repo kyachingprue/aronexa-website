@@ -175,15 +175,19 @@ export function PassengerDashboard() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
+  const needsBookings = ['overview', 'bookings', 'history'].includes(activeTab);
+  const needsLoyalty = activeTab === 'overview' || activeTab === 'loyalty';
+  const needsSupport = activeTab === 'overview' || activeTab === 'support';
+  const needsRefunds = activeTab === 'support';
   const {
     data: bookingsData,
     isLoading,
     isError: bookingsFailed,
     refetch: refetchBookings,
-  } = useGetBookingsQuery();
-  const { data: loyaltyData } = useGetLoyaltyQuery();
-  const { data: refundsData } = useGetRefundsQuery();
-  const { data: supportData } = useGetSupportTicketsQuery();
+  } = useGetBookingsQuery(undefined, { skip: !needsBookings });
+  const { data: loyaltyData } = useGetLoyaltyQuery(undefined, { skip: !needsLoyalty });
+  const { data: refundsData } = useGetRefundsQuery(undefined, { skip: !needsRefunds });
+  const { data: supportData } = useGetSupportTicketsQuery(undefined, { skip: !needsSupport });
   const {
     data: notifData,
     isLoading: notificationsLoading,

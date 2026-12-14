@@ -40,7 +40,7 @@ export const createPool = () => {
       ...connectionOptions,
       max: 10,
       connectionTimeoutMillis: 30000,
-      idleTimeoutMillis: 30000,
+      idleTimeoutMillis: 300000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10000,
     });

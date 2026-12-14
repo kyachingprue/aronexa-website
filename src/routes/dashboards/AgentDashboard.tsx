@@ -72,24 +72,27 @@ export function AgentDashboard() {
   const [ticketCategory, setTicketCategory] = useState('BOOKING');
   const [ticketPriority, setTicketPriority] = useState('HIGH');
 
+  const needsAgentOverview = ['overview', 'customers', 'commissions', 'payments'].includes(activeTab);
+  const needsBookings = activeTab === 'overview' || activeTab === 'bookings';
+  const needsSupport = activeTab === 'support';
   const {
     data: overview,
     isLoading: loadingOverview,
     isError: overviewFailed,
     refetch: refetchOverview,
-  } = useGetAgentOverviewQuery();
+  } = useGetAgentOverviewQuery(undefined, { skip: !needsAgentOverview });
   const {
     data: bookingsData,
     isLoading: loadingBookings,
     isError: bookingsFailed,
     refetch: refetchBookings,
-  } = useGetBookingsQuery();
+  } = useGetBookingsQuery(undefined, { skip: !needsBookings });
   const {
     data: supportData,
     isLoading: loadingSupport,
     isError: supportFailed,
     refetch: refetchSupport,
-  } = useGetSupportTicketsQuery();
+  } = useGetSupportTicketsQuery(undefined, { skip: !needsSupport });
   const [createTicket, { isLoading: submittingTicket }] = useCreateSupportTicketMutation();
 
   const query = searchQuery.trim().toLowerCase();

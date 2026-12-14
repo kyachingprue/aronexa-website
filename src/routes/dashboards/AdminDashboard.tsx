@@ -307,13 +307,32 @@ export function AdminDashboard() {
   });
 
   // Live API queries & mutations
-  const { data: adminData, isLoading: loadingAdmin } = useGetAdminOverviewQuery();
-  const { data: flightsData, isLoading: loadingFlights } = useSearchFlightsQuery({});
-  const { data: aircraftData, isLoading: loadingAircraft } = useGetAircraftQuery();
-  const { data: airlinesData, isLoading: loadingAirlines } = useGetAirlinesQuery();
-  const { data: airportsData, isLoading: loadingAirports } = useGetAirportsQuery();
-  const { data: couponsData, isLoading: loadingCoupons } = useGetCouponsQuery();
-  const { data: supportData, isLoading: loadingSupport } = useGetSupportTicketsQuery();
+  const needsAdminData = !['fleet', 'support', 'network', 'profile'].includes(activeTab);
+  const needsFlights = activeTab === 'overview' || activeTab === 'fleet';
+  const needsFleet = activeTab === 'fleet';
+  const needsNetwork = activeTab === 'network';
+  const needsSupport = activeTab === 'support';
+  const { data: adminData, isLoading: loadingAdmin } = useGetAdminOverviewQuery(undefined, {
+    skip: !needsAdminData,
+  });
+  const { data: flightsData, isLoading: loadingFlights } = useSearchFlightsQuery({}, {
+    skip: !needsFlights,
+  });
+  const { data: aircraftData, isLoading: loadingAircraft } = useGetAircraftQuery(undefined, {
+    skip: !needsFleet,
+  });
+  const { data: airlinesData, isLoading: loadingAirlines } = useGetAirlinesQuery(undefined, {
+    skip: !needsNetwork,
+  });
+  const { data: airportsData, isLoading: loadingAirports } = useGetAirportsQuery(undefined, {
+    skip: !needsNetwork,
+  });
+  const { data: couponsData, isLoading: loadingCoupons } = useGetCouponsQuery(undefined, {
+    skip: !needsNetwork,
+  });
+  const { data: supportData, isLoading: loadingSupport } = useGetSupportTicketsQuery(undefined, {
+    skip: !needsSupport,
+  });
 
   const [updateUserRole] = useUpdateUserRoleMutation();
   const [decideRefund] = useDecideRefundMutation();

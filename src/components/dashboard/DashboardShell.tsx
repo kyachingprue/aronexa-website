@@ -40,7 +40,6 @@ import {
 import { applyAnimatedThemeChange } from '../../lib/theme-transition.ts';
 import { soundSystem } from '../../lib/sound-system.ts';
 import { AutoHideScroll } from '../shared/AutoHideScroll.tsx';
-import { LoadingIndicator } from '../shared/LoadingIndicator.tsx';
 import {
   useGetNotificationsQuery,
   useMarkAllNotificationsReadMutation,
@@ -777,6 +776,7 @@ export function DashboardShell({
           onScroll={handleMainScroll}
           data-scrolling={mainScrolling ? 'true' : 'false'}
           data-swipe-sound="true"
+          aria-busy={isLoadingData}
           className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth subtle-scroll p-4 sm:p-6 lg:p-8"
         >
           <div className={`transition-[max-width] duration-200 ${isFluid ? 'w-full max-w-none' : 'mx-auto max-w-7xl'}`}>
@@ -807,7 +807,13 @@ export function DashboardShell({
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 className="space-y-6 pb-8"
               >
-                {isLoadingData ? <LoadingIndicator className="min-h-[40vh]" /> : children}
+                {isLoadingData && (
+                  <div role="status" className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span aria-hidden="true" className="loading-spinner h-3.5 w-3.5 shrink-0" />
+                    Loading dashboard data...
+                  </div>
+                )}
+                {children}
               </motion.div>
             </AnimatePresence>
           </div>

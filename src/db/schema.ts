@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   serial,
@@ -55,6 +56,16 @@ export const airlines = pgTable('airlines', {
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const flightTickets = pgTable(
+  'flight_tickets',
+  {
+    id: serial('id').primaryKey(),
+    code: text('code').notNull(),
+    data: jsonb('data').notNull(),
+  },
+  (table) => [uniqueIndex('flight_tickets_code_key').on(table.code)]
+);
 
 export const airports = pgTable('airports', {
   id: serial('id').primaryKey(),

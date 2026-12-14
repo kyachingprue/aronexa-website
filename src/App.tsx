@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { ShieldAlert } from 'lucide-react';
@@ -13,32 +13,35 @@ import { ThemeSync } from './components/shared/ThemeSync.tsx';
 import { SoundSync } from './components/shared/SoundSync.tsx';
 import { PublicNavbar } from './components/navigation/PublicNavbar.tsx';
 import { PublicFooter } from './components/navigation/PublicFooter.tsx';
-import { HomePage } from './routes/HomePage.tsx';
-import { FlightsPage } from './routes/FlightsPage.tsx';
-import { BookingPage } from './routes/BookingPage.tsx';
-import { ForgotPasswordPage, LoginPage, RegisterPage } from './routes/AuthPages.tsx';
-import { DestinationsPage } from './routes/DestinationsPage.tsx';
-import { AirlinesPage } from './routes/AirlinesPage.tsx';
-import { OffersPage } from './routes/OffersPage.tsx';
-import { HelpPage } from './routes/HelpPage.tsx';
-import {
-  AboutPage,
-  ContactPage,
-  LegalPage,
-} from './routes/PublicInfoPages.tsx';
-import { PassengerDashboard } from './routes/dashboards/PassengerDashboard.tsx';
-import { AgentDashboard } from './routes/dashboards/AgentDashboard.tsx';
-import { OperatorDashboard } from './routes/dashboards/OperatorDashboard.tsx';
-import { SupportDashboard } from './routes/dashboards/SupportDashboard.tsx';
-import { AdminDashboard } from './routes/dashboards/AdminDashboard.tsx';
 import type { UserRole } from './lib/auth-server.ts';
+
+const HomePage = lazy(() => import('./routes/HomePage.tsx').then((module) => ({ default: module.HomePage })));
+const FlightsPage = lazy(() => import('./routes/FlightsPage.tsx').then((module) => ({ default: module.FlightsPage })));
+const BookingPage = lazy(() => import('./routes/BookingPage.tsx').then((module) => ({ default: module.BookingPage })));
+const LoginPage = lazy(() => import('./routes/AuthPages.tsx').then((module) => ({ default: module.LoginPage })));
+const RegisterPage = lazy(() => import('./routes/AuthPages.tsx').then((module) => ({ default: module.RegisterPage })));
+const ForgotPasswordPage = lazy(() => import('./routes/AuthPages.tsx').then((module) => ({ default: module.ForgotPasswordPage })));
+const DestinationsPage = lazy(() => import('./routes/DestinationsPage.tsx').then((module) => ({ default: module.DestinationsPage })));
+const AirlinesPage = lazy(() => import('./routes/AirlinesPage.tsx').then((module) => ({ default: module.AirlinesPage })));
+const OffersPage = lazy(() => import('./routes/OffersPage.tsx').then((module) => ({ default: module.OffersPage })));
+const HelpPage = lazy(() => import('./routes/HelpPage.tsx').then((module) => ({ default: module.HelpPage })));
+const AboutPage = lazy(() => import('./routes/PublicInfoPages.tsx').then((module) => ({ default: module.AboutPage })));
+const ContactPage = lazy(() => import('./routes/PublicInfoPages.tsx').then((module) => ({ default: module.ContactPage })));
+const LegalPage = lazy(() => import('./routes/PublicInfoPages.tsx').then((module) => ({ default: module.LegalPage })));
+const PassengerDashboard = lazy(() => import('./routes/dashboards/PassengerDashboard.tsx').then((module) => ({ default: module.PassengerDashboard })));
+const AgentDashboard = lazy(() => import('./routes/dashboards/AgentDashboard.tsx').then((module) => ({ default: module.AgentDashboard })));
+const OperatorDashboard = lazy(() => import('./routes/dashboards/OperatorDashboard.tsx').then((module) => ({ default: module.OperatorDashboard })));
+const SupportDashboard = lazy(() => import('./routes/dashboards/SupportDashboard.tsx').then((module) => ({ default: module.SupportDashboard })));
+const AdminDashboard = lazy(() => import('./routes/dashboards/AdminDashboard.tsx').then((module) => ({ default: module.AdminDashboard })));
 
 function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <PublicNavbar />
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<LoadingIndicator className="min-h-[40vh]" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <PublicFooter />
     </div>
@@ -257,7 +260,9 @@ export default function App() {
               path="/dashboard/passenger/*"
               element={
                 <RoleGuard allowed={['PASSENGER', 'ADMIN']}>
-                  <PassengerDashboard />
+                  <Suspense fallback={<LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />}>
+                    <PassengerDashboard />
+                  </Suspense>
                 </RoleGuard>
               }
             />
@@ -265,7 +270,9 @@ export default function App() {
               path="/dashboard/agent/*"
               element={
                 <RoleGuard allowed={['AGENT', 'ADMIN']}>
-                  <AgentDashboard />
+                  <Suspense fallback={<LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />}>
+                    <AgentDashboard />
+                  </Suspense>
                 </RoleGuard>
               }
             />
@@ -273,7 +280,9 @@ export default function App() {
               path="/dashboard/operator/*"
               element={
                 <RoleGuard allowed={['OPERATOR', 'ADMIN']}>
-                  <OperatorDashboard />
+                  <Suspense fallback={<LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />}>
+                    <OperatorDashboard />
+                  </Suspense>
                 </RoleGuard>
               }
             />
@@ -281,7 +290,9 @@ export default function App() {
               path="/dashboard/support/*"
               element={
                 <RoleGuard allowed={['SUPPORT', 'ADMIN']}>
-                  <SupportDashboard />
+                  <Suspense fallback={<LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />}>
+                    <SupportDashboard />
+                  </Suspense>
                 </RoleGuard>
               }
             />
@@ -289,7 +300,9 @@ export default function App() {
               path="/dashboard/admin/*"
               element={
                 <RoleGuard allowed={['ADMIN']}>
-                  <AdminDashboard />
+                  <Suspense fallback={<LoadingIndicator className="min-h-screen bg-slate-50 dark:bg-slate-950" size="large" />}>
+                    <AdminDashboard />
+                  </Suspense>
                 </RoleGuard>
               }
             />

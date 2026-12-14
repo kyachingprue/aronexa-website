@@ -1,4 +1,5 @@
-import { count, desc, eq, inArray, sum } from 'drizzle-orm';
+import { count, desc, eq, sum } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { NextResponse } from 'next/server';
 import { db } from '@/db/index.ts';
 import {
@@ -15,6 +16,8 @@ import {
 import { authenticateApiRequest, requireApiRole } from '@/lib/api-request-auth.ts';
 
 const ADMIN_ROLES = ['ADMIN'] as const;
+const originAirports = alias(airports, 'origin_airport');
+const destinationAirports = alias(airports, 'destination_airport');
 
 export async function GET(request: Request) {
   const auth = await authenticateApiRequest(request);
@@ -32,6 +35,10 @@ export async function GET(request: Request) {
       settingRows,
       airlineRows,
       airportRows,
+      [bookingCount],
+      [revenue],
+      [userCount],
+      [pendingRefundCount],
     ] = await Promise.all([
       db
         .select({
@@ -46,7 +53,18 @@ export async function GET(request: Request) {
         .from(users)
         .orderBy(desc(users.createdAt))
         .limit(200),
-      db.select().from(bookings).orderBy(desc(bookings.createdAt)).limit(200),
+      db
+        .select({
+          booking: bookings,
+          originCode: originAirports.code,
+          destinationCode: destinationAirports.code,
+        })
+        .from(bookings)
+        .leftJoin(flights, eq(bookings.outboundFlightId, flights.id))
+        .leftJoin(originAirports, eq(flights.originAirportId, originAirports.id))
+        .leftJoin(destinationAirports, eq(flights.destinationAirportId, destinationAirports.id))
+        .orderBy(desc(bookings.createdAt))
+        .limit(200),
       db
         .select({ refund: refunds, booking: bookings })
         .from(refunds)
@@ -63,14 +81,6 @@ export async function GET(request: Request) {
       db.select().from(platformSettings),
       db.select({ id: airlines.id }).from(airlines),
       db.select().from(airports),
-    ]);
-    const flightIds = [...new Set(bookingRows.map((booking) => booking.outboundFlightId))];
-    const flightRows = flightIds.length
-      ? await db.select().from(flights).where(inArray(flights.id, flightIds))
-      : [];
-    const flightById = new Map(flightRows.map((flight) => [flight.id, flight]));
-    const airportById = new Map(airportRows.map((airport) => [airport.id, airport]));
-    const [[bookingCount], [revenue], [userCount], [pendingRefundCount]] = await Promise.all([
       db.select({ value: count() }).from(bookings),
       db.select({ value: sum(bookings.totalAmount) }).from(bookings).where(eq(bookings.paymentStatus, 'PAID')),
       db.select({ value: count() }).from(users),
@@ -87,14 +97,9 @@ export async function GET(request: Request) {
         pendingRefunds: pendingRefundCount.value,
       },
       users: userRows,
-      bookings: bookingRows.map((booking) => ({
+      bookings: bookingRows.map(({ booking, originCode, destinationCode }) => ({
         ...booking,
-        route: (() => {
-          const flight = flightById.get(booking.outboundFlightId);
-          const origin = flight ? airportById.get(flight.originAirportId) : null;
-          const destination = flight ? airportById.get(flight.destinationAirportId) : null;
-          return origin && destination ? `${origin.code} → ${destination.code}` : null;
-        })(),
+        route: originCode && destinationCode ? `${originCode} → ${destinationCode}` : null,
       })),
       refunds: refundRows.map(({ refund, booking }) => ({ ...refund, pnr: booking.pnr })),
       supportTickets: supportRows.map(({ ticket, owner }) => ({

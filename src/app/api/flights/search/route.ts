@@ -99,11 +99,14 @@ export async function GET(request: Request) {
   if (params.get('source') === 'local' || !origin || !destination || !departureDate) {
     try {
       const flights = await searchInventoryFlights(readLocalInventoryQuery(params));
-      return Response.json({
-        flights,
-        total: flights.length,
-        providerSource: 'AERONEXA_POSTGRESQL_INVENTORY',
-      });
+      return Response.json(
+        {
+          flights,
+          total: flights.length,
+          providerSource: 'AERONEXA_POSTGRESQL_INVENTORY',
+        },
+        { headers: { 'Cache-Control': 'private, max-age=5, stale-while-revalidate=15' } }
+      );
     } catch (error) {
       console.error('Could not search PostgreSQL flight inventory:', error);
       return Response.json({ error: 'Flight inventory is temporarily unavailable.' }, { status: 500 });
